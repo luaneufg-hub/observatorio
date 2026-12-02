@@ -558,7 +558,7 @@ export default function Observatorio() {
             <SebraeTerritorio base={base} uf={uf} mun={mSel} destaque={programa} onDestacar={setPrograma} />
 
             {/* Indicações geográficas (INPI) */}
-            <IndicacoesGeograficas uf={uf} mun={mSel} destaque={programa} onDestacar={setPrograma} idTodas={`ig:todas:${uf || 'BR'}:${municipio || ''}`} />
+            <IndicacoesGeograficas uf={uf} mun={mSel} destaque={programa} onDestacar={setPrograma} />
 
             {/* Cadeias produtivas (IBGE 2024) e extrativistas da Amazônia Legal */}
             <CadeiasProdutivas uf={uf} mun={mSel} />
@@ -574,10 +574,12 @@ export default function Observatorio() {
             )}
 
             {/* Camadas */}
-            <Card icone="filtros" rotulo="Camadas do mapa" info="Liga e desliga as camadas sobre o mapa. 'Indicadores municipais' colore os municípios com o indicador selecionado; ao escolher uma UF ele é ligado automaticamente.">
+            <Card icone="filtros" rotulo="Camadas do mapa" info="Liga e desliga as camadas sobre o mapa. 'Indicadores municipais' colore os municípios com o indicador selecionado; ao escolher uma UF ele é ligado automaticamente. 'Indicações geográficas' mostra as áreas de todas as IGs do lugar escolhido, com um ponto por IG; toque num ponto para abrir a IG.">
               <Camadas
-                camadas={camadas}
+                camadas={{ ...camadas, igs: !!programa?.startsWith('ig:todas') }}
                 onAlternar={(id) => {
+                  // IGs: liga a visão de todas as IGs do lugar (Brasil, estado ou município)
+                  if (id === 'igs') return setPrograma((p) => (p?.startsWith('ig:todas') ? null : `ig:todas:${uf || 'BR'}:${municipio || ''}`));
                   if (id === 'sebrae') sebraeAuto.current = false;
                   setCamadas((c) => ({ ...c, [id]: !c[id] }));
                 }}
@@ -637,6 +639,12 @@ export default function Observatorio() {
                 <strong className="font-semibold">{destaqueMapa.nome}</strong> ·{' '}
                 {uf ? `${(base?.porUF[uf] || []).filter((m) => destaqueMapa.cods.includes(m.cod)).length.toLocaleString('pt-BR')} municípios em ${uf}` : `${destaqueMapa.cods.length.toLocaleString('pt-BR')} municípios`}
               </span>
+              {destaqueMapa.igs && (
+                <span className="hidden flex-none items-center gap-2.5 border-l border-black/10 pl-2.5 text-[11.5px] text-[#55555c] sm:inline-flex">
+                  <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full border-2 border-navy-2 bg-lima" aria-hidden />IP</span>
+                  <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-navy-2" aria-hidden />DO</span>
+                </span>
+              )}
               {!destaqueMapa.real && <span className="rounded-full bg-[#fdf0f4] px-1.5 text-[10px] font-bold uppercase text-[#8c1240]">fictício</span>}
               <button type="button" onClick={() => setPrograma(null)} aria-label="Tirar destaque" className="grid h-6 w-6 flex-none place-items-center rounded-full hover:bg-black/5">
                 <Icon name="fechar" size={14} />

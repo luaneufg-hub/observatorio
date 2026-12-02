@@ -215,13 +215,14 @@ export const CAMADAS = [
   { id: 'municipais', rotulo: 'Indicadores municipais', desc: 'Coroplético por município', icone: 'rede' },
   { id: 'limites', rotulo: 'Limites estaduais', desc: 'Divisas entre as UFs', icone: 'localizacao' },
   { id: 'bioma', rotulo: 'Bioma', desc: 'Limites dos 6 biomas (IBGE)', icone: 'bioma' },
+  { id: 'igs', rotulo: 'Indicações geográficas', desc: 'Áreas das IGs e um ponto por IG (INPI)', icone: 'selo' },
 ];
 
 export function Camadas({ camadas, onAlternar }) {
   return (
     <ul className="grid gap-1.5" aria-label="Camadas do mapa">
       {CAMADAS.map((c) => {
-        const on = camadas[c.id];
+        const on = !!camadas[c.id];
         return (
           <li key={c.id}>
             <label className={`flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-tema-linha ${on ? '' : 'opacity-90'}`}>
