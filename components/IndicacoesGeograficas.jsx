@@ -1,6 +1,8 @@
 'use client';
 // Bloco "Indicações geográficas" da barra lateral (lista oficial do INPI): as IGs do município,
-// do estado ou do Brasil. Tocar numa IG destaca no mapa os municípios da área delimitada.
+// do estado ou do Brasil. Tocar numa IG destaca no mapa os municípios da área delimitada;
+// "Ver todas no mapa" mostra as áreas de todas as IGs do lugar, com um ponto por IG, e as setas
+// passam de uma IG para a outra.
 import { useEffect, useState } from 'react';
 import Card, { Nota } from './Card';
 import { UF_BY_SIGLA } from '@/lib/dados/ufs';
@@ -38,7 +40,7 @@ function Linha({ ig, ativo, onDestacar }) {
   );
 }
 
-export default function IndicacoesGeograficas({ uf, mun, destaque, onDestacar }) {
+export default function IndicacoesGeograficas({ uf, mun, destaque, onDestacar, idTodas }) {
   const [dados, setDados] = useState(null);
   const [todas, setTodas] = useState(false);
   useEffect(() => {
@@ -56,6 +58,15 @@ export default function IndicacoesGeograficas({ uf, mun, destaque, onDestacar })
   const ip = lista.filter((i) => i.especie === 'IP').length;
   const dop = lista.length - ip;
   const mostra = todas ? lista : lista.slice(0, 6);
+  // uma por uma: só as IGs com área no mapa
+  const comArea = lista.filter((ig) => ig.municipios.length);
+  const verTodas = !!destaque?.startsWith('ig:todas');
+  const iAtual = !verTodas && destaque?.startsWith('ig:') ? comArea.findIndex((ig) => `ig:${ig.id}` === destaque) : -1;
+  const passo = (d) => {
+    const i = iAtual < 0 ? (d > 0 ? 0 : comArea.length - 1) : (iAtual + d + comArea.length) % comArea.length;
+    onDestacar(`ig:${comArea[i].id}`);
+  };
+  const atual = iAtual >= 0 ? comArea[iAtual] : null;
 
   return (
     <Card
@@ -64,7 +75,7 @@ export default function IndicacoesGeograficas({ uf, mun, destaque, onDestacar })
       info={
         <>
           Indicações de Procedência (IP) e Denominações de Origem (DO) reconhecidas pelo INPI. Os municípios de cada IG foram lidos do texto da delimitação; quando
-          ela só traz coordenadas ou o nome de uma região, a IG aparece sem área no mapa. Toque numa IG para ver os municípios.
+          ela só traz coordenadas ou o nome de uma região, a IG aparece sem área no mapa. Toque numa IG para ver os municípios, use as setas para passar de uma para outra ou veja todas no mapa, com um ponto por IG.
         </>
       }
     >
@@ -84,6 +95,46 @@ export default function IndicacoesGeograficas({ uf, mun, destaque, onDestacar })
             )}
             {!uf && !mun && <span className="block text-[12px]">mais recentes primeiro</span>}
           </p>
+          {comArea.length > 1 && (
+            <div className="mb-2 grid gap-1.5">
+              <button
+                type="button"
+                aria-pressed={verTodas}
+                onClick={() => onDestacar(verTodas ? null : idTodas)}
+                className={`flex items-center justify-center gap-2 rounded-full border-2 px-3 py-1.5 text-[13px] font-semibold transition ${verTodas ? 'border-navy-2 bg-navy-2 text-white' : 'border-navy-2 text-navy-2 hover:bg-tema-linha'}`}
+              >
+                <span className="flex gap-0.5" aria-hidden>
+                  <span className="h-2.5 w-2.5 rounded-full border-2 border-navy-2 bg-lima" />
+                  <span className={`h-2.5 w-2.5 rounded-full ${verTodas ? 'bg-white' : 'bg-navy-2'}`} />
+                </span>
+                {verTodas ? 'Tirar as IGs do mapa' : `Ver todas no mapa (${comArea.length})`}
+              </button>
+              <div className="flex items-center gap-1.5">
+                <button type="button" onClick={() => passo(-1)} aria-label="IG anterior" className="grid h-8 w-8 flex-none place-items-center rounded-full bg-tema-linha text-navy-2 hover:brightness-95">
+                  <span aria-hidden>‹</span>
+                </button>
+                <p className="min-w-0 flex-1 text-center text-[12px] leading-tight text-tema-suave" aria-live="polite">
+                  {atual ? (
+                    <>
+                      <span className="block truncate font-semibold text-tema-tinta">{produtoCurto(atual.produto)}</span>
+                      {iAtual + 1} de {comArea.length}
+                    </>
+                  ) : (
+                    'Ver uma por uma'
+                  )}
+                </p>
+                <button type="button" onClick={() => passo(1)} aria-label="Próxima IG" className="grid h-8 w-8 flex-none place-items-center rounded-full bg-tema-linha text-navy-2 hover:brightness-95">
+                  <span aria-hidden>›</span>
+                </button>
+              </div>
+              {verTodas && (
+                <p className="flex flex-wrap gap-x-3 text-[11.5px] text-tema-suave">
+                  <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full border-2 border-navy-2 bg-lima" aria-hidden />Indicação de Procedência</span>
+                  <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-navy-2" aria-hidden />Denominação de Origem</span>
+                </p>
+              )}
+            </div>
+          )}
           <ul className="grid gap-0.5">
             {mostra.map((ig) => (
               <Linha key={ig.id} ig={ig} ativo={destaque === `ig:${ig.id}`} onDestacar={onDestacar} />

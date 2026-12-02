@@ -245,6 +245,31 @@ export default function Observatorio() {
     if (!programa || !base) return setDestaqueMapa(null);
     let vivo = true;
     // indicação geográfica (INPI): "ig:<id>"
+    // todas as IGs do lugar (Brasil, estado ou município): áreas no mapa e um ponto por IG
+    if (programa.startsWith('ig:todas')) {
+      carregarIGs().then(({ igs, porMun }) => {
+        if (!vivo) return;
+        const lista = mSel ? porMun.get(mSel.cod) || [] : uf ? igs.filter((ig) => ig.ufs.includes(uf)) : igs;
+        const pontos = [];
+        for (const ig of lista) {
+          const ms = ig.municipios.map((c) => base.porCod.get(c)).filter(Boolean);
+          if (!ms.length) continue;
+          pontos.push({ id: `ig:${ig.id}`, produto: produtoCurto(ig.produto), nome: ig.nome, especie: ig.especie, ufs: ig.ufs, pos: [ms.reduce((a, m) => a + m.lon, 0) / ms.length, ms.reduce((a, m) => a + m.lat, 0) / ms.length] });
+        }
+        setDestaqueMapa({
+          id: programa,
+          nome: `${pontos.length} ${pontos.length === 1 ? 'indicação geográfica' : 'indicações geográficas'}`,
+          cor: '#8A9136',
+          real: true,
+          cods: [...new Set(lista.flatMap((ig) => ig.municipios))],
+          igs: pontos,
+        });
+      });
+      setCamadas((c) => (c.municipais ? c : { ...c, municipais: true }));
+      return () => {
+        vivo = false;
+      };
+    }
     if (programa.startsWith('ig:')) {
       carregarIGs().then(({ igs }) => {
         const ig = igs.find((x) => `ig:${x.id}` === programa);
@@ -276,7 +301,11 @@ export default function Observatorio() {
     return () => {
       vivo = false;
     };
-  }, [programa, base]);
+  }, [programa, base, uf, mSel]);
+  // ao trocar de lugar, a visão "todas as IGs" acompanha o novo lugar
+  useEffect(() => {
+    setPrograma((p) => (p?.startsWith('ig:todas') ? `ig:todas:${uf || 'BR'}:${municipio || ''}` : p));
+  }, [uf, municipio]);
   const caixa = useMemo(() => {
     if (mSel && valoresMun && !soEstado) {
       const v = valoresMun.get(mSel.cod);
@@ -529,7 +558,7 @@ export default function Observatorio() {
             <SebraeTerritorio base={base} uf={uf} mun={mSel} destaque={programa} onDestacar={setPrograma} />
 
             {/* Indicações geográficas (INPI) */}
-            <IndicacoesGeograficas uf={uf} mun={mSel} destaque={programa} onDestacar={setPrograma} />
+            <IndicacoesGeograficas uf={uf} mun={mSel} destaque={programa} onDestacar={setPrograma} idTodas={`ig:todas:${uf || 'BR'}:${municipio || ''}`} />
 
             {/* Cadeias produtivas (IBGE 2024) e extrativistas da Amazônia Legal */}
             <CadeiasProdutivas uf={uf} mun={mSel} />
@@ -586,6 +615,7 @@ export default function Observatorio() {
               onSelecionarUF={irUF}
               onSelecionarMunicipio={irMunicipio}
               destaque={destaqueMapa}
+              onDestacar={setPrograma}
             />
           )}
 

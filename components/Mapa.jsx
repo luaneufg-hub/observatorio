@@ -34,7 +34,7 @@ const estadoDe = (v) =>
   v && typeof v === 'object' ? { cat: v.cat, v: null, forte: !!v.forte } : typeof v === 'string' ? { cat: v, v: null, forte: false } : { v, cat: null, forte: false };
 
 const Mapa = forwardRef(function Mapa(
-  { tema, modo, ufsGeo, centros, uf, municipio, camadas, valoresUF, valoresMun, classesUF, classesMun, rotulosUF, sebrae, prancha, onHover, onSelecionarUF, onSelecionarMunicipio, apiRef, destaque, onModo },
+  { tema, modo, ufsGeo, centros, uf, municipio, camadas, valoresUF, valoresMun, classesUF, classesMun, rotulosUF, sebrae, prancha, onHover, onSelecionarUF, onSelecionarMunicipio, apiRef, destaque, onModo, onDestacar },
   ref,
 ) {
   const el = useRef(null);
@@ -434,7 +434,9 @@ const Mapa = forwardRef(function Mapa(
       limpar();
       det?.setData({ type: 'FeatureCollection', features: [] });
       if (f.camera) {
-        map.easeTo({ ...f.camera, duration: 900 });
+        // volta ao enquadramento de antes da IG; se o estado mudou nesse meio-tempo, enquadra o estado atual
+        if (f.camera.uf === uf) map.easeTo({ center: f.camera.center, zoom: f.camera.zoom, duration: 900 });
+        else map.fitBounds(uf && centros?.[uf]?.b ? centros[uf].b : BRASIL, { padding: pad(), duration: 900, maxZoom: 8 });
         f.camera = null;
       }
       f.id = null;
@@ -451,7 +453,7 @@ const Mapa = forwardRef(function Mapa(
       const features = arqs.filter(Boolean).flatMap((a) => a.features.filter((x) => cods.has(x.properties.cod)));
       det?.setData({ type: 'FeatureCollection', features });
     });
-    if (!f.camera) f.camera = { center: map.getCenter(), zoom: map.getZoom() };
+    if (!f.camera) f.camera = { center: map.getCenter(), zoom: map.getZoom(), uf };
 
     // enquadramento: municípios da IG (ou os estados, se a IG não tiver a lista de municípios)
     let b = null;
@@ -490,6 +492,47 @@ const Mapa = forwardRef(function Mapa(
     elem.setAttribute('aria-label', `Indicação Geográfica ${foco.nome} (${foco.produto})`);
     elem.style.pointerEvents = 'none';
   }, [pronto, destaque, centros, uf]);
+
+  /* ------------------------------------------------ todas as IGs: um ponto por IG (IP lima, DO azul); tocar abre a IG */
+  const igsRef = useRef([]);
+  const onDestacarRef = useRef(onDestacar);
+  onDestacarRef.current = onDestacar;
+  useEffect(() => {
+    if (!pronto) return;
+    const map = mapRef.current;
+    for (const m of igsRef.current) m.remove();
+    igsRef.current = [];
+    const lista = destaque?.igs;
+    if (!lista?.length) return;
+    // as DO por cima das IP; dentro de cada espécie, de norte a sul (o ponto mais ao sul fica na frente)
+    const ordem = [...lista].sort((a, b) => (a.especie === b.especie ? b.pos[1] - a.pos[1] : a.especie === 'DO' ? 1 : -1));
+    for (const ig of ordem) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `ig-ponto ig-ponto--${ig.especie === 'DO' ? 'do' : 'ip'}`;
+      b.setAttribute('aria-label', `${ig.produto} · ${ig.nome} (${ig.especie === 'DO' ? 'Denominação de Origem' : 'Indicação de Procedência'}). Abrir no mapa`);
+      const rot = document.createElement('span');
+      rot.className = 'ig-ponto__rotulo';
+      rot.textContent = `${ig.produto} · ${ig.nome}`;
+      b.appendChild(rot);
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onDestacarRef.current?.(ig.id);
+      });
+      // o MapLibre posiciona o elemento externo com transform; o ponto (com a animação) fica no interno
+      const elem = document.createElement('div');
+      elem.className = 'ig-ponto-pos';
+      elem.appendChild(b);
+      // sobre o ponto, a caixa do município (hover do mapa) sai da frente do nome da IG
+      elem.addEventListener('mousemove', (e) => e.stopPropagation());
+      elem.addEventListener('mouseenter', () => cb.current.onHover(null));
+      igsRef.current.push(new maplibregl.Marker({ element: elem, anchor: 'center' }).setLngLat(ig.pos).addTo(map));
+    }
+    return () => {
+      for (const m of igsRef.current) m.remove();
+      igsRef.current = [];
+    };
+  }, [pronto, destaque]);
 
   /* ------------------------------------------------ Deck.gl: Sebrae, siglas e prancha */
   const [pinos, setPinos] = useState(null);
