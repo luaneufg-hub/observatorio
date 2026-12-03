@@ -4,6 +4,7 @@
 // e, abaixo, um relatório em abas inspirado no Observatório Sebrae Startups, com o kit da página.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../Icon';
+import { InfoTip } from '../Card';
 import LogoObservatorio from '../LogoObservatorio';
 import { Bandeira } from '../CaixaUF';
 import { UFS, UF_BY_SIGLA } from '@/lib/dados/ufs';
@@ -268,11 +269,38 @@ const ABAS = [
   { id: 'inovacao', rotulo: 'Inovação e território', titulo: 'Inovação e território', fundo: '#753335', destaque: '#C9DF60' },
 ];
 
-function Item({ icone, rotulo, valor, apoio, cor, grande }) {
+// (i) dos itens do relatório: mesmo desenho dos cartões de micro e pequenas empresas (explicação e fonte)
+const BOTAO_INFO = 'grid h-6 w-6 place-items-center rounded-full text-white/70 transition hover:bg-white/15 hover:text-white focus-visible:bg-white/15 focus-visible:text-white';
+function FonteInfo({ texto, fonte }) {
+  return (
+    <>
+      <span className="block">{texto}</span>
+      <span className="mt-2 block border-t border-[#ece8e1] pt-2 text-[11.5px] text-[#5b5a60]">Fonte: {fonte}</span>
+    </>
+  );
+}
+const INFO_CADEIA = {
+  texto: 'É o produto agropecuário ou extrativista de maior valor de produção no território em 2024. O critério é do Observatório, aplicado aos dados do IBGE; o IBGE não define uma "cadeia de referência".',
+  fonte: 'IBGE · PAM, PPM e PEVS 2024 (API do Observatório)',
+};
+const TEXTO_BORBOLETA =
+  'Cada barra é o percentil: a parte dos municípios do país que ficam atrás do território no índice geral e em cada tema. Os temas reúnem medidas como gestão fiscal e sobrevivência das empresas, IDEB e cursos técnicos, banda larga e energia renovável, patentes e emprego em tecnologia, startups e empresas de base tecnológica.';
+const FONTE_INOV = `Sebrae · Indicadores Municipais de Inovação ${INOV.ano} (API do Observatório)`;
+
+function Item({ icone, rotulo, valor, apoio, cor, grande, info }) {
   return (
     <div className="min-w-0 hyphens-auto [overflow-wrap:break-word]">
       <Icon name={icone} size={grande ? 38 : 32} className="text-white" />
-      <p className="mt-2 text-[15px] leading-snug text-white/90">{rotulo}</p>
+      <p className="mt-2 text-[15px] leading-snug text-white/90">
+        {rotulo}
+        {info && (
+          <span className="ml-1 inline-flex align-middle print:hidden">
+            <InfoTip titulo={info.titulo || rotulo} lado="esquerda" classeBotao={BOTAO_INFO}>
+              <FonteInfo texto={info.texto} fonte={info.fonte} />
+            </InfoTip>
+          </span>
+        )}
+      </p>
       <p className={`mt-1 font-display font-extrabold leading-tight ${grande ? 'text-[clamp(44px,5vw,68px)] leading-none' : 'text-[clamp(20px,1.9vw,26px)]'}`} style={{ color: cor }}>
         {valor}
       </p>
@@ -299,7 +327,6 @@ function Lados({ perfis, render }) {
 function PainelVisao({ perfis, setores, aba }) {
   const c = aba.destaque;
   return (
-    <>
     <Lados
       perfis={perfis}
       render={(p, i) => {
@@ -315,7 +342,7 @@ function PainelVisao({ perfis, setores, aba }) {
             </div>
             <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-7">
               <Item icone={d.icone} rotulo={s ? 'Setor escolhido' : p.nivel === 'br' ? 'Maior setor' : 'Setor em destaque'} valor={d.nome} cor={c} apoio={p.nivel === 'br' ? `${pctTxt(d.part * 100)}% dos pequenos negócios` : `${nf1(d.ql)}× a proporção do Brasil`} />
-              <Item icone="agro" rotulo="Cadeia produtiva de referência" valor={p.cadeias[0]?.[0] || '—'} cor={c} apoio={p.extrativas[0] && p.extrativas[0][0] !== p.cadeias[0]?.[0] ? `extrativismo: ${p.extrativas[0][0].toLowerCase()}` : 'IBGE 2024'} />
+              <Item icone="agro" rotulo="Cadeia produtiva de referência" info={INFO_CADEIA} valor={p.cadeias[0]?.[0] || '—'} cor={c} apoio={p.extrativas[0] && p.extrativas[0][0] !== p.cadeias[0]?.[0] ? `extrativismo: ${p.extrativas[0][0].toLowerCase()}` : 'IBGE 2024'} />
               <Item icone="pessoas" rotulo={'Microempreen\u00ADdedores individuais'} valor={`${pctTxt(mei)}%`} cor={c} apoio={`${curto(p.porte.mei)} MEI`} />
               <Item icone="documento" rotulo="Novos pequenos negócios em 2025" valor={p.abertura?.[2025] != null ? curto(p.abertura[2025]) : '—'} cor={c} apoio={v != null ? `${v >= 0 ? '+' : '−'}${pctTxt(Math.abs(v))}% em relação a 2024` : undefined} />
               <Item icone="relogio" rotulo="Tempo médio para abrir uma empresa" valor={horas(p.tempo)} cor={c} apoio="REDESIM 2025" />
@@ -326,16 +353,6 @@ function PainelVisao({ perfis, setores, aba }) {
         );
       }}
     />
-    <NotaRelatorio titulo="O que é a cadeia produtiva de referência">
-      É o produto agropecuário ou extrativista de maior valor de produção no território em 2024. O valor soma três
-      pesquisas do IBGE: a Produção Agrícola Municipal (PAM, lavouras), a Pesquisa da Pecuária Municipal (PPM, produtos de
-      origem animal e aquicultura) e a Produção da Extração Vegetal e da Silvicultura (PEVS, só a extração vegetal). O IBGE
-      não define uma &quot;cadeia de referência&quot;: o critério de maior valor de produção é do Observatório, aplicado aos
-      dados do IBGE. Quando o mesmo produto aparece em mais de uma pesquisa (açaí cultivado e açaí extrativo, por
-      exemplo), os valores são somados. Na Amazônia Legal, &quot;extrativismo&quot; mostra o produto da extração vegetal
-      não madeireira de maior valor. Nas regiões, soma dos cinco produtos de maior valor de cada estado.
-    </NotaRelatorio>
-    </>
   );
 }
 
@@ -431,7 +448,7 @@ function Borboleta({ perfis, cor }) {
     <figure className="mt-8 rounded-2xl bg-white/5 p-4 sm:p-6">
       {/* celular: cada tema com duas barras, uma para cada lugar */}
       <div className="sm:hidden">
-        <p className="mb-3 text-[13px] text-white/80">À frente de quantos % dos municípios</p>
+        <p className="mb-3 text-[13px] text-white/80">À frente de quantos % dos municípios<span className="ml-1 inline-flex align-middle print:hidden"><InfoTip titulo="À frente de quantos % dos municípios" lado="esquerda" classeBotao={BOTAO_INFO}><FonteInfo texto={TEXTO_BORBOLETA} fonte={FONTE_INOV} /></InfoTip></span></p>
         <p className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] font-semibold text-white">
           {[cor, COR_B].map((c, i) => (
             <span key={i} className="flex items-center gap-1.5">
@@ -462,7 +479,7 @@ function Borboleta({ perfis, cor }) {
           {perfis[0].nome}
           <span className="h-3 w-3 flex-none rounded-full" style={{ background: cor }} aria-hidden />
         </span>
-        <span className="text-center leading-tight">à frente de quantos % dos municípios</span>
+        <span className="text-center leading-tight">à frente de quantos % dos municípios<span className="ml-1 inline-flex align-middle print:hidden"><InfoTip titulo="À frente de quantos % dos municípios" lado="direita" classeBotao={BOTAO_INFO}><FonteInfo texto={TEXTO_BORBOLETA} fonte={FONTE_INOV} /></InfoTip></span></span>
         <span className="flex items-center gap-2 truncate font-semibold text-white">
           <span className="h-3 w-3 flex-none rounded-full" style={{ background: COR_B }} aria-hidden />
           {perfis[1].nome}
@@ -506,11 +523,12 @@ function PainelInovacao({ perfis, aba }) {
               <Item
                 icone="robo"
                 rotulo="Índice de inovação"
+                info={{ texto: `Indicador geral de inovação do Sebrae, de 0 a 100, com 25 medidas em cinco temas: ${INOV.temas.map((t) => t.nome.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' e $1')}.${p.nivel === 'mun' ? '' : ' Aqui, média dos municípios.'}`, fonte: FONTE_INOV }}
                 valor={p.inov ? nf1(p.inov.valor[0]) : '—'}
                 cor={c}
                 apoio={p.inov?.posicao ? `${nf0(p.inov.posicao)}º de ${nf0(p.inov.de)} ${p.inov.unidade} · de 0 a 100` : 'média dos municípios · de 0 a 100'}
               />
-              <Item icone="rede" rotulo="Startups e base tecnológica" valor={p.inov ? `${p.nivel === 'br' ? 50 : p.inov.pct[5]}%` : '—'} cor={c} apoio={p.nivel === 'mun' ? 'à frente desse % dos municípios do Brasil' : 'média dos municípios: à frente desse % dos municípios do Brasil'} />
+              <Item icone="rede" rotulo="Startups e base tecnológica" info={{ texto: `${p.inov ? (p.nivel === 'br' ? 50 : p.inov.pct[5]) : 'X'}% quer dizer que a nota ${p.nivel === 'br' ? 'do Brasil' : 'do território'} neste tema (densidade de startups ativas e de empresas de base tecnológica) é maior que a de ${p.inov ? (p.nivel === 'br' ? 50 : p.inov.pct[5]) : 'X'}% dos municípios do país.${p.nivel === 'mun' ? '' : ' Em estados e regiões, média dos municípios; o Brasil fica em 50%.'}`, fonte: FONTE_INOV }} valor={p.inov ? `${p.nivel === 'br' ? 50 : p.inov.pct[5]}%` : '—'} cor={c} apoio={p.nivel === 'mun' ? 'à frente desse % dos municípios do Brasil' : 'média dos municípios: à frente desse % dos municípios do Brasil'} />
               <Item icone="selo" rotulo="Indicações geográficas" valor={igs.length ? nf0(igs.length) : 'nenhuma'} cor={c} apoio={nomesIG.length ? `${nomesIG.slice(0, 2).join(', ')}${nomesIG.length > 2 ? '…' : ''}` : 'INPI'} />
               <Item
                 icone="sebrae"
@@ -524,73 +542,9 @@ function PainelInovacao({ perfis, aba }) {
         }}
       />
       <Borboleta perfis={perfis} cor={c} />
-      <NotaRelatorio titulo="De onde vem o índice de inovação">
-        <p>
-          Fonte: Sebrae, Indicadores Municipais de Inovação {INOV.ano} (base Sebrae_Ind_Mun_Inovacao, na API do Observatório). Para cada
-          município, o Sebrae publica um indicador geral de inovação e 25 medidas, cada uma normalizada de 0 a 1 entre os municípios (do menor
-          ao maior valor do país). Aqui, o índice e os temas aparecem de 0 a 100; cada tema é a média das medidas que o compõem.
-        </p>
-        <p className="mt-2">
-          <strong className="font-semibold text-white">&quot;À frente de X% dos municípios&quot;</strong> é o percentil: 53% em Startups e base
-          tecnológica, por exemplo, quer dizer que a nota do território nesse tema é maior que a de 53% dos {nf0(INOV.municipios)} municípios
-          brasileiros. Em estados e regiões, é a média dos percentis dos seus municípios; o Brasil fica em 50%, o município do meio.
-        </p>
-        <dl className="mt-3 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
-          {INOV.temas.map((t) => (
-            <div key={t.id}>
-              <dt className="font-semibold text-white">{t.nome}</dt>
-              <dd>{t.medidas.map((m) => MEDIDAS_INOV[m] || m).join('; ')}.</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-3">
-          A API traz as medidas já calculadas pelo Sebrae, sem indicar a base de origem de cada uma (como INEP, Anatel, INPI ou RAIS); para esse
-          detalhe, vale consultar a nota metodológica dos Indicadores Municipais de Inovação.
-        </p>
-      </NotaRelatorio>
     </>
   );
 }
-
-// nota de leitura no pé de cada aba do relatório
-function NotaRelatorio({ titulo, children }) {
-  return (
-    <aside className="mt-10 rounded-2xl border border-white/15 bg-white/[0.06] p-5 text-[13px] leading-relaxed text-white/80 print:border-[#ccc] print:text-[#333]">
-      <h5 className="mb-2 flex items-center gap-2 font-display text-[15px] font-bold text-white print:text-black">
-        <Icon name="info" size={16} /> {titulo}
-      </h5>
-      {children}
-    </aside>
-  );
-}
-// nomes das medidas como aparecem na API, escritos por extenso
-const MEDIDAS_INOV = {
-  'Qualidade Gestão Fiscal': 'qualidade da gestão fiscal',
-  'Taxa Sobrevivência 3 Anos': 'taxa de sobrevivência das empresas em 3 anos',
-  'Taxa Empreendedorismo': 'taxa de empreendedorismo',
-  'Crescimento PIB per Capita': 'crescimento do PIB per capita',
-  'IDEB Ensino Fundamental': 'IDEB do ensino fundamental',
-  'IDEB Ensino Médio': 'IDEB do ensino médio',
-  'Matrículas STEM por 1k': 'matrículas em cursos STEM (por mil)',
-  'Conclusões STEM por 1k': 'conclusões em cursos STEM (por mil)',
-  'Matrículas Técnico por 10k': 'matrículas no ensino técnico (por 10 mil)',
-  'Força Trabalho Superior': 'força de trabalho com ensino superior',
-  'Cobertura Banda Larga Fixa': 'cobertura de banda larga fixa',
-  'Velocidade Banda Larga Fixa': 'velocidade da banda larga fixa',
-  'Cobertura Banda Larga Móvel': 'cobertura de banda larga móvel',
-  'Participação Renováveis': 'participação de energias renováveis',
-  'Depósitos Patentes por 100k': 'depósitos de patentes (por 100 mil)',
-  'Marcas Registradas por 10k': 'marcas registradas (por 10 mil)',
-  'Desenhos Industriais por 100k': 'desenhos industriais (por 100 mil)',
-  'Emprego Alta Média-Alta Tech': 'emprego em setores de alta e média-alta tecnologia',
-  'Variação Emprego Conhecimento': 'variação do emprego intensivo em conhecimento',
-  'Massa Salarial Inovadores': 'massa salarial em atividades inovadoras',
-  'Renda Média TI Inovação': 'renda média em TI e inovação',
-  'Exportações Criativas per Capita': 'exportações da economia criativa per capita',
-  'Importações Alta Tech per Capita': 'importações de alta tecnologia per capita',
-  'Startups Ativas por 10k': 'startups ativas (por 10 mil)',
-  'Densidade EBTs por 10k': 'empresas de base tecnológica, EBTs (por 10 mil)',
-};
 
 /* ------------------------------------------------------------------ URL (link compartilhável) */
 function lerURL() {
