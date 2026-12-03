@@ -280,11 +280,25 @@ function FonteInfo({ texto, fonte }) {
   );
 }
 const INFO_CADEIA = {
+  n: 1,
+  titulo: 'Cadeia produtiva de referência',
   texto: 'É o produto agropecuário ou extrativista de maior valor de produção no território em 2024. O critério é do Observatório, aplicado aos dados do IBGE; o IBGE não define uma "cadeia de referência".',
   fonte: 'IBGE · PAM, PPM e PEVS 2024 (API do Observatório)',
 };
 const TEXTO_BORBOLETA =
   'Cada barra é o percentil: a parte dos municípios do país que ficam atrás do território no índice geral e em cada tema. Os temas reúnem medidas como gestão fiscal e sobrevivência das empresas, IDEB e cursos técnicos, banda larga e energia renovável, patentes e emprego em tecnologia, startups e empresas de base tecnológica.';
+// nota de rodapé: só na versão impressa (na tela, o mesmo texto fica no (i))
+function NotasImpressas({ notas }) {
+  return (
+    <aside className="mt-6 hidden border-t border-white/25 pt-3 text-[10.5px] leading-snug text-white/85 print:block">
+      {notas.map((n, i) => (
+        <p key={i} className="mt-1">
+          <sup>{i + 1}</sup> <strong className="font-semibold">{n.titulo}:</strong> {n.texto.charAt(0).toLowerCase() + n.texto.slice(1)} Fonte: {n.fonte}.
+        </p>
+      ))}
+    </aside>
+  );
+}
 const FONTE_INOV = `Sebrae · Indicadores Municipais de Inovação ${INOV.ano} (API do Observatório)`;
 
 function Item({ icone, rotulo, valor, apoio, cor, grande, info }) {
@@ -293,6 +307,7 @@ function Item({ icone, rotulo, valor, apoio, cor, grande, info }) {
       <Icon name={icone} size={grande ? 38 : 32} className="text-white" />
       <p className="mt-2 text-[15px] leading-snug text-white/90">
         {rotulo}
+        {info?.n && <sup className="ml-0.5 hidden print:inline">{info.n}</sup>}
         {info && (
           <span className="ml-1 inline-flex align-middle print:hidden">
             <InfoTip titulo={info.titulo || rotulo} lado="esquerda" classeBotao={BOTAO_INFO}>
@@ -327,6 +342,7 @@ function Lados({ perfis, render }) {
 function PainelVisao({ perfis, setores, aba }) {
   const c = aba.destaque;
   return (
+    <>
     <Lados
       perfis={perfis}
       render={(p, i) => {
@@ -353,6 +369,8 @@ function PainelVisao({ perfis, setores, aba }) {
         );
       }}
     />
+    <NotasImpressas notas={[INFO_CADEIA]} />
+    </>
   );
 }
 
@@ -479,7 +497,7 @@ function Borboleta({ perfis, cor }) {
           {perfis[0].nome}
           <span className="h-3 w-3 flex-none rounded-full" style={{ background: cor }} aria-hidden />
         </span>
-        <span className="text-center leading-tight">à frente de quantos % dos municípios<span className="ml-1 inline-flex align-middle print:hidden"><InfoTip titulo="À frente de quantos % dos municípios" lado="direita" classeBotao={BOTAO_INFO}><FonteInfo texto={TEXTO_BORBOLETA} fonte={FONTE_INOV} /></InfoTip></span></span>
+        <span className="text-center leading-tight">à frente de quantos % dos municípios<sup className="ml-0.5 hidden print:inline">3</sup><span className="ml-1 inline-flex align-middle print:hidden"><InfoTip titulo="À frente de quantos % dos municípios" lado="direita" classeBotao={BOTAO_INFO}><FonteInfo texto={TEXTO_BORBOLETA} fonte={FONTE_INOV} /></InfoTip></span></span>
         <span className="flex items-center gap-2 truncate font-semibold text-white">
           <span className="h-3 w-3 flex-none rounded-full" style={{ background: COR_B }} aria-hidden />
           {perfis[1].nome}
@@ -523,12 +541,12 @@ function PainelInovacao({ perfis, aba }) {
               <Item
                 icone="robo"
                 rotulo="Índice de inovação"
-                info={{ texto: `Indicador geral de inovação do Sebrae, de 0 a 100, com 25 medidas em cinco temas: ${INOV.temas.map((t) => t.nome.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' e $1')}.${p.nivel === 'mun' ? '' : ' Aqui, média dos municípios.'}`, fonte: FONTE_INOV }}
+                info={{ n: 1, texto: `Indicador geral de inovação do Sebrae, de 0 a 100, com 25 medidas em cinco temas: ${INOV.temas.map((t) => t.nome.toLowerCase()).join('; ')}.${p.nivel === 'mun' ? '' : ' Aqui, média dos municípios.'}`, fonte: FONTE_INOV }}
                 valor={p.inov ? nf1(p.inov.valor[0]) : '—'}
                 cor={c}
                 apoio={p.inov?.posicao ? `${nf0(p.inov.posicao)}º de ${nf0(p.inov.de)} ${p.inov.unidade} · de 0 a 100` : 'média dos municípios · de 0 a 100'}
               />
-              <Item icone="rede" rotulo="Startups e base tecnológica" info={{ texto: `${p.inov ? (p.nivel === 'br' ? 50 : p.inov.pct[5]) : 'X'}% quer dizer que a nota ${p.nivel === 'br' ? 'do Brasil' : 'do território'} neste tema (densidade de startups ativas e de empresas de base tecnológica) é maior que a de ${p.inov ? (p.nivel === 'br' ? 50 : p.inov.pct[5]) : 'X'}% dos municípios do país.${p.nivel === 'mun' ? '' : ' Em estados e regiões, média dos municípios; o Brasil fica em 50%.'}`, fonte: FONTE_INOV }} valor={p.inov ? `${p.nivel === 'br' ? 50 : p.inov.pct[5]}%` : '—'} cor={c} apoio={p.nivel === 'mun' ? 'à frente desse % dos municípios do Brasil' : 'média dos municípios: à frente desse % dos municípios do Brasil'} />
+              <Item icone="rede" rotulo="Startups e base tecnológica" info={{ n: 2, texto: `${p.inov ? (p.nivel === 'br' ? 50 : p.inov.pct[5]) : 'X'}% quer dizer que a nota ${p.nivel === 'br' ? 'do Brasil' : 'do território'} neste tema (densidade de startups ativas e de empresas de base tecnológica) é maior que a de ${p.inov ? (p.nivel === 'br' ? 50 : p.inov.pct[5]) : 'X'}% dos municípios do país.${p.nivel === 'mun' ? '' : ' Em estados e regiões, média dos municípios; o Brasil fica em 50%.'}`, fonte: FONTE_INOV }} valor={p.inov ? `${p.nivel === 'br' ? 50 : p.inov.pct[5]}%` : '—'} cor={c} apoio={p.nivel === 'mun' ? 'à frente desse % dos municípios do Brasil' : 'média dos municípios: à frente desse % dos municípios do Brasil'} />
               <Item icone="selo" rotulo="Indicações geográficas" valor={igs.length ? nf0(igs.length) : 'nenhuma'} cor={c} apoio={nomesIG.length ? `${nomesIG.slice(0, 2).join(', ')}${nomesIG.length > 2 ? '…' : ''}` : 'INPI'} />
               <Item
                 icone="sebrae"
@@ -542,6 +560,13 @@ function PainelInovacao({ perfis, aba }) {
         }}
       />
       <Borboleta perfis={perfis} cor={c} />
+      <NotasImpressas
+        notas={[
+          { titulo: 'Índice de inovação', texto: `indicador geral de inovação do Sebrae, de 0 a 100, com 25 medidas em cinco temas (${INOV.temas.map((t) => t.nome.toLowerCase()).join('; ')}). Em estados e regiões, média dos municípios.`, fonte: FONTE_INOV },
+          { titulo: 'Startups e base tecnológica', texto: 'percentil do território no tema (densidade de startups ativas e de empresas de base tecnológica): 53%, por exemplo, quer dizer que a nota é maior que a de 53% dos municípios do país. Em estados e regiões, média dos municípios; o Brasil fica em 50%.', fonte: FONTE_INOV },
+          { titulo: 'À frente de quantos % dos municípios', texto: TEXTO_BORBOLETA, fonte: FONTE_INOV },
+        ]}
+      />
     </>
   );
 }
@@ -578,11 +603,16 @@ export default function Comparar({ base }) {
   const [igs, setIgs] = useState(null);
   const [programas, setProgramas] = useState(null);
   const [aviso, setAviso] = useState('');
+  // o relatório aparece depois de "Gerar relatório" (ou direto, quando a página abre por um link com os territórios)
+  const [gerado, setGerado] = useState(false);
   const pronto = useRef(false);
 
   useEffect(() => {
     const u = lerURL();
-    if (u) setLados(u);
+    if (u) {
+      setLados(u);
+      setGerado(true);
+    }
     pronto.current = true;
     carregarIGs().then(setIgs);
   }, []);
@@ -610,10 +640,16 @@ export default function Comparar({ base }) {
 
   const mudar = (i, v) => setLados((ls) => ls.map((l, k) => (k === i ? v : l)));
   const gerar = () => {
+    setGerado(true);
+    setAviso('');
+    setTimeout(() => document.getElementById('relatorio')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  };
+  // download: a janela de impressão do navegador, com a opção "Salvar como PDF"
+  const baixar = () => {
     try {
       window.print();
     } catch {
-      setAviso('A impressão não está disponível nesta visualização. Abra a página em uma aba própria do navegador para salvar o relatório em PDF.');
+      setAviso('O download não está disponível nesta visualização. Abra a página em uma aba própria do navegador para salvar o relatório em PDF.');
     }
   };
 
@@ -660,8 +696,8 @@ export default function Comparar({ base }) {
               )}
             </div>
 
-            {!completos ? (
-              <p className="mt-10 text-center text-[15px] text-tema-suave">{lados.some((l) => !l.uf) ? 'Escolha os dois territórios para ver a comparação.' : 'Carregando os dados dos municípios…'}</p>
+            {!completos || !gerado ? (
+              <p className="mt-10 text-center text-[15px] text-tema-suave">{lados.some((l) => !l.uf) ? 'Escolha os dois territórios para ver a comparação.' : !completos ? 'Carregando os dados dos municípios…' : 'Toque em Gerar relatório para ver a comparação.'}</p>
             ) : (
               <div id="relatorio">
                 {/* principais indicadores */}
@@ -734,6 +770,17 @@ export default function Comparar({ base }) {
                   Indicadores Municipais de Inovação), IBGE (PAM, PPM e PEVS 2024), REDESIM (tempo de abertura 2025) e INPI (indicações geográficas). Gerado em{' '}
                   {new Date().toLocaleDateString('pt-BR')}.
                 </p>
+                <div className="mt-8 flex flex-col items-center gap-2 print:hidden">
+                  <button type="button" onClick={baixar} className="inline-flex h-12 items-center gap-2.5 rounded-2xl bg-lima px-7 font-display text-[17px] font-extrabold text-navy transition hover:brightness-105">
+                    <Icon name="documento" size={20} /> Baixar relatório (PDF)
+                  </button>
+                  <p className="text-[12.5px] text-tema-suave">Abre a impressão do navegador: escolha &quot;Salvar como PDF&quot;. Todas as abas e as notas entram no arquivo.</p>
+                  {aviso && (
+                    <p role="status" className="text-[13px] text-magenta">
+                      {aviso}
+                    </p>
+                  )}
+                </div>
               </div>
             )}
           </div>
