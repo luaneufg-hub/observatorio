@@ -68,7 +68,7 @@ export default function IndicacoesGeograficas({ uf, mun, destaque, onDestacar })
       info={
         <>
           Indicações de Procedência (IP) e Denominações de Origem (DO) reconhecidas pelo INPI. Os municípios de cada IG foram lidos do texto da delimitação; quando
-          ela só traz coordenadas ou o nome de uma região, a IG aparece sem área no mapa. Toque numa IG para ver os municípios, ou ligue a camada Indicações geográficas para ver todas no mapa, com um pino por IG.
+          ela só traz coordenadas ou o nome de uma região, a IG aparece sem área no mapa. Toque em uma IG para ver os municípios, ou ligue a camada Indicações geográficas para ver todas no mapa, com um pino por IG.
         </>
       }
     >

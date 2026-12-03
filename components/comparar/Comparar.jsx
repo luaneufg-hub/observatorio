@@ -1,6 +1,6 @@
 'use client';
 // "Comparar": dois territórios lado a lado (Brasil, região, estado ou município, com um setor opcional).
-// Segue o protótipo (Região 1 × Região 2, Principais Indicadores com "Temos um resumo pra você!")
+// Segue o protótipo (Região 1 × Região 2, Principais Indicadores com "Temos um resumo para você!")
 // e, abaixo, um relatório em abas inspirado no Observatório Sebrae Startups, com o kit da página.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../Icon';
@@ -214,14 +214,14 @@ function Resumo({ texto }) {
         <path d="M12 0.5v1M3.5 4l.8.8M20.5 4l-.8.8M1.5 10h1M21.5 10h1" />
       </svg>
       <p className="text-[13.5px] leading-relaxed text-tema-suave">
-        <span className="block font-semibold text-tema-tinta">Temos um resumo pra você!</span>
+        <span className="block font-semibold text-tema-tinta">Temos um resumo para você!</span>
         {texto}
       </p>
     </div>
   );
 }
 
-function Variacao({ v, rotulo = 'vs 2024' }) {
+function Variacao({ v, rotulo = 'sobre 2024' }) {
   if (v == null) return null;
   const sobe = v >= 0;
   return (
@@ -535,7 +535,7 @@ function PainelInovacao({ perfis, aba }) {
                 cor={c}
                 apoio={p.inov?.posicao ? `${nf0(p.inov.posicao)}º de ${nf0(p.inov.de)} ${p.inov.unidade} · de 0 a 100` : 'média dos municípios · de 0 a 100'}
               />
-              <Item icone="rede" rotulo="Startups e base tecnológica" info={{ texto: `${p.inov ? (p.nivel === 'br' ? 50 : p.inov.pct[5]) : 'X'}% quer dizer que a nota ${p.nivel === 'br' ? 'do Brasil' : 'do território'} neste tema (densidade de startups ativas e de empresas de base tecnológica) é maior que a de ${p.inov ? (p.nivel === 'br' ? 50 : p.inov.pct[5]) : 'X'}% dos municípios do país.${p.nivel === 'mun' ? '' : ' Em estados e regiões, média dos municípios; o Brasil fica em 50%.'}`, fonte: FONTE_INOV }} valor={p.inov ? `${p.nivel === 'br' ? 50 : p.inov.pct[5]}%` : '—'} cor={c} apoio={p.nivel === 'mun' ? 'à frente desse % dos municípios do Brasil' : 'média dos municípios: à frente desse % dos municípios do Brasil'} />
+              <Item icone="rede" rotulo="Startups de base tecnológica" info={{ texto: `${p.inov ? (p.nivel === 'br' ? 50 : p.inov.pct[5]) : 'X'}% quer dizer que a nota ${p.nivel === 'br' ? 'do Brasil' : 'do território'} neste tema (densidade de startups ativas e de empresas de base tecnológica) é maior que a de ${p.inov ? (p.nivel === 'br' ? 50 : p.inov.pct[5]) : 'X'}% dos municípios do país.${p.nivel === 'mun' ? '' : ' Em estados e regiões, média dos municípios; o Brasil fica em 50%.'}`, fonte: FONTE_INOV }} valor={p.inov ? `${p.nivel === 'br' ? 50 : p.inov.pct[5]}%` : '—'} cor={c} apoio={p.nivel === 'mun' ? 'à frente desse % dos municípios do Brasil' : 'média dos municípios: à frente desse % dos municípios do Brasil'} />
               <Item icone="selo" rotulo="Indicações geográficas" valor={igs.length ? nf0(igs.length) : 'nenhuma'} cor={c} apoio={nomesIG.length ? `${nomesIG.slice(0, 2).join(', ')}${nomesIG.length > 2 ? '…' : ''}` : 'INPI'} />
               <Item
                 icone="sebrae"
@@ -558,7 +558,9 @@ function lerURL() {
   try {
     const q = new URLSearchParams(window.location.search);
     if (!q.get('r1') && !q.get('r2')) return null;
-    return [1, 2].map((i) => ({ uf: q.get(`r${i}`) || null, mun: q.get(`m${i}`) ? +q.get(`m${i}`) : null, setor: SETOR_CMP_BY_ID[q.get(`s${i}`)] ? q.get(`s${i}`) : null }));
+    // só aceita Brasil, região ou sigla de estado válida (um link quebrado não derruba a página)
+    const valido = (v) => (v === 'BR' || (ehRegiao(v) && REGIAO_CMP_BY_ID[v.slice(2)]) || UF_BY_SIGLA[v] ? v : null);
+    return [1, 2].map((i) => ({ uf: valido(q.get(`r${i}`)), mun: q.get(`m${i}`) ? +q.get(`m${i}`) : null, setor: SETOR_CMP_BY_ID[q.get(`s${i}`)] ? q.get(`s${i}`) : null }));
   } catch {
     return null;
   }

@@ -7,7 +7,7 @@ import { geoIdentity, geoPath } from 'd3-geo';
 import Icon from '../Icon';
 import Seta from '../Seta';
 import { Bandeira } from '../CaixaUF';
-import { UFS, UF_BY_SIGLA, REGIOES } from '@/lib/dados/ufs';
+import { UFS, UF_BY_SIGLA, REGIOES, emLugar } from '@/lib/dados/ufs';
 import { buscarMunicipios, normaliza } from '@/lib/dados/municipios';
 import { localizarPonto, pedirPosicao } from '@/lib/geo/localizar';
 import { geo } from '@/lib/geo';
@@ -158,7 +158,7 @@ function ListaCidade({ base, uf, mun, onEscolher }) {
           autoFocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder={uf ? `Buscar cidade em ${UF_BY_SIGLA[uf].nome} ou no Brasil` : 'Buscar cidade no Brasil'}
+          placeholder={uf ? `Buscar cidade ${emLugar(UF_BY_SIGLA[uf].nome, uf)} ou no Brasil` : 'Buscar cidade no Brasil'}
           className="w-full rounded-full border border-tema-linha bg-tema-bg py-2 pl-9 pr-3 text-[14px] text-tema-tinta outline-none focus:border-azul"
         />
       </label>
@@ -213,7 +213,7 @@ export default function SeletorTerritorio({ base, uf, mun, onBrasil, onUF, onMun
       if (r.cod) onMunicipio(r.cod, r.uf);
       else onUF(r.uf);
       const m = r.cod ? base.porCod.get(r.cod) : null;
-      setGeoEstado({ s: 'ok', msg: m ? `Você está em ${m.nome}, ${m.uf}.` : `Você está em ${UF_BY_SIGLA[r.uf].nome}.` });
+      setGeoEstado({ s: 'ok', msg: m ? `Você está em ${m.nome}, ${m.uf}.` : `Você está ${emLugar(UF_BY_SIGLA[r.uf].nome, r.uf)}.` });
     } catch (e) {
       setGeoEstado({ s: 'erro', msg: MSG_ERRO[e?.motivo] || MSG_ERRO.indisponivel });
     }

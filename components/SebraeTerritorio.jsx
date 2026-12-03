@@ -47,7 +47,7 @@ export default function SebraeTerritorio({ base, uf, mun, destaque, onDestacar }
       info={
         <>
           Programas e iniciativas do Sebrae em cada município, da API do Observatório (dimensão Jornada e Atendimentos Sebrae). A Indicação Geográfica segue a lista oficial do INPI. Os
-          marcados <strong>fictício</strong> aguardam a consulta da API ou o cube de Atendimentos Sebrae. Toque num programa para ver os municípios no mapa.
+          itens marcados como <strong>fictícios</strong> aguardam a consulta à API ou à base de Atendimentos Sebrae. Toque em um programa para ver os municípios no mapa.
         </>
       }
     >
@@ -108,8 +108,8 @@ export default function SebraeTerritorio({ base, uf, mun, destaque, onDestacar }
             })}
           </ul>
           <Nota>
-            {mun ? 'Toque num programa para ver no mapa onde mais ele está presente.' : `Municípios participantes. Toque num programa para destacá-los no mapa.`}{' '}
-            {reais < linhas.length && `${reais} de ${linhas.length} com dado real.`}
+            {mun ? 'Toque em um programa para ver no mapa onde mais ele está presente.' : `Municípios participantes. Toque em um programa para destacá-los no mapa.`}{' '}
+            {reais < linhas.length && `${reais} de ${linhas.length} com dado real.`} Fonte: Sebrae (API do Observatório) e INPI (Indicação Geográfica).
           </Nota>
         </>
       )}

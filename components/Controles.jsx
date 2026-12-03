@@ -212,10 +212,10 @@ export function Busca({ municipios, onUF, onMunicipio, onIndicador }) {
 /* -------------------------------------------------------------- Camadas */
 export const CAMADAS = [
   { id: 'sebrae', rotulo: 'Sebrae', desc: 'Agências, Salas do Empreendedor e parceiros', icone: 'sebrae' },
-  { id: 'municipais', rotulo: 'Indicadores municipais', desc: 'Coroplético por município', icone: 'rede' },
+  { id: 'municipais', rotulo: 'Indicadores municipais', desc: 'Cores do indicador em cada município', icone: 'rede' },
   { id: 'limites', rotulo: 'Limites estaduais', desc: 'Divisas entre as UFs', icone: 'localizacao' },
   { id: 'bioma', rotulo: 'Bioma', desc: 'Limites dos 6 biomas (IBGE)', icone: 'bioma' },
-  { id: 'igs', rotulo: 'Indicações geográficas', desc: 'Áreas das IGs e um ponto por IG (INPI)', icone: 'selo' },
+  { id: 'igs', rotulo: 'Indicações geográficas', desc: 'Áreas das IGs e um pino por IG (INPI)', icone: 'selo' },
 ];
 
 export function Camadas({ camadas, onAlternar }) {

@@ -68,8 +68,8 @@ const Mapa = forwardRef(function Mapa(
       // a página rola: o zoom pela roda do mouse pede Ctrl/⌘ e, no celular, dois dedos
       cooperativeGestures: true,
       locale: {
-        'CooperativeGesturesHandler.WindowsHelpText': 'Use Ctrl + rolagem para dar zoom no mapa',
-        'CooperativeGesturesHandler.MacHelpText': 'Use ⌘ + rolagem para dar zoom no mapa',
+        'CooperativeGesturesHandler.WindowsHelpText': 'Use Ctrl + rolagem para aproximar ou afastar o mapa',
+        'CooperativeGesturesHandler.MacHelpText': 'Use ⌘ + rolagem para aproximar ou afastar o mapa',
         'CooperativeGesturesHandler.MobileHelpText': 'Use dois dedos para mover o mapa',
         'NavigationControl.ZoomIn': 'Aproximar',
         'NavigationControl.ZoomOut': 'Afastar',

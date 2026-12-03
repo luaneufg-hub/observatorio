@@ -7,7 +7,7 @@ import { geoIdentity, geoPath } from 'd3-geo';
 import { quantile } from 'd3-array';
 import Icon from '../Icon';
 import { Bandeira } from '../CaixaUF';
-import { UF_BY_SIGLA } from '@/lib/dados/ufs';
+import { UF_BY_SIGLA, oLugar } from '@/lib/dados/ufs';
 import { normaliza } from '@/lib/dados/municipios';
 import { RAMPA_EMPRESAS, BASE } from '@/lib/escalas';
 import { geo } from '@/lib/geo';
@@ -173,7 +173,7 @@ function CaixaResumo({ titulo, texto }) {
         </span>
       </div>
       <p className="p-4 text-[14px] leading-relaxed text-tema-suave">
-        <span className="block font-semibold text-tema-tinta">Temos um resumo pra você!</span>
+        <span className="block font-semibold text-tema-tinta">Temos um resumo para você!</span>
         {texto}
       </p>
     </div>
@@ -227,7 +227,7 @@ function MapaEstados({ valores, formato, destaque, onClicar }) {
   if (!desenho) return <div className="aspect-square w-full animate-pulse rounded-3xl bg-tema-linha" />;
   return (
     <figure className="relative">
-      <svg viewBox={`0 0 ${L} ${L}`} className="block h-auto w-full" role="group" aria-label="Mapa dos estados: toque num estado para ver os produtos">
+      <svg viewBox={`0 0 ${L} ${L}`} className="block h-auto w-full" role="group" aria-label="Mapa dos estados: toque em um estado para ver os produtos">
         {desenho.map((u) => (
           <path
             key={u.uf}
@@ -372,7 +372,7 @@ export default function PotencialExportador() {
             <p className="mb-1 font-display text-[16px] font-extrabold text-tema-tinta">
               {aba === 'produto' ? `${produto === 'todos' ? 'Exportações para a UE' : nomeProduto(produto)} por estado` : 'Exportações para a UE por estado'}
             </p>
-            <p className="mb-2 text-[12.5px] text-tema-suave">{aba === 'produto' ? 'Toque num estado para ver os produtos dele.' : `${UF_BY_SIGLA[uf].nome} em destaque. Toque em outro estado para trocar.`}</p>
+            <p className="mb-2 text-[12.5px] text-tema-suave">{aba === 'produto' ? 'Toque em um estado para ver os produtos dele.' : `${UF_BY_SIGLA[uf].nome} em destaque. Toque em outro estado para trocar.`}</p>
             <MapaEstados valores={aba === 'produto' ? valoresProduto : valoresTotal} formato={formato} destaque={aba === 'estado' ? uf : null} onClicar={aba === 'produto' ? irEstado : setUf} />
           </div>
         </div>
@@ -417,7 +417,7 @@ export default function PotencialExportador() {
               {produto === 'todos' && <Ranking titulo="Produtos mais vendidos para a UE" itens={PRODUTOS.slice(0, 8).map((p) => ({ ...p, chave: p.cod }))} rotuloItem={(p) => p.nome} onClicar={setProduto} />}
             </>
           ) : (
-            <Ranking titulo={`O que ${UF_BY_SIGLA[uf].nome} vende para a UE`} itens={psU.filter((p) => p.ue > 0).slice(0, 10).map((p) => ({ ...p, chave: p.cod }))} rotuloItem={(p) => p.nome} onClicar={irProduto} />
+            <Ranking titulo={`O que ${oLugar(UF_BY_SIGLA[uf].nome, uf)} vende para a UE`} itens={psU.filter((p) => p.ue > 0).slice(0, 10).map((p) => ({ ...p, chave: p.cod }))} rotuloItem={(p) => p.nome} onClicar={irProduto} />
           )}
         </div>
       </div>

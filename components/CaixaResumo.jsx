@@ -76,7 +76,7 @@ export function Olho({ className = '', alcance = 5.2 }) {
   );
 }
 
-export default function CaixaResumo({ titulo, rotulo = 'Temos um resumo pra você!', children, className = '' }) {
+export default function CaixaResumo({ titulo, rotulo = 'Temos um resumo para você!', children, className = '' }) {
   return (
     <article className={`overflow-hidden rounded-[12px] border-[1.5px] border-[#e2e2e2] bg-white text-[#1b1b1f] ${className}`}>
       <header className="flex h-[60px] items-stretch">
@@ -197,7 +197,7 @@ function Estrela({ className = '' }) {
 // Versão em faixa (horizontal), conforme outra_ver.svg: faixa estreita + corpo, com a íris inteira na divisa.
 // Hierarquia: título (umbu, Proxima Bold) · fio branco · subtítulo (branco, bold) · texto (branco, regular).
 // Troca de aba/setor sem transição: cor e texto mudam na hora.
-export function FaixaResumo({ titulo = 'Temos um resumo pra você!', subtitulo, destaque = false, variante = 'verde', chave, children, className = '' }) {
+export function FaixaResumo({ titulo = 'Temos um resumo para você!', subtitulo, destaque = false, variante = 'verde', chave, children, className = '' }) {
   const v = VARIANTES[variante] || VARIANTES.verde;
   return (
     <article

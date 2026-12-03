@@ -68,9 +68,9 @@ export default function Estudos({ base }) {
             <h1 id="estudos-titulo" className="font-display text-[clamp(44px,7vw,104px)] font-extrabold leading-[0.95] tracking-[-0.02em] text-navy">
               Oportunidades
             </h1>
-            <p className="mt-2 font-display text-[clamp(22px,2.4vw,32px)] font-bold text-navy">e desafios para Pequenos Negócios</p>
+            <p className="mt-2 font-display text-[clamp(22px,2.4vw,32px)] font-bold text-navy">e desafios para pequenos negócios</p>
             <p className="mt-6 max-w-[52ch] text-[15.5px] leading-relaxed text-navy">
-              Os estudos especiais do Observatório reunidos num só lugar: os relatórios do Impulsionar Negócios em cada estado, o potencial exportador das micro e pequenas
+              Os estudos especiais do Observatório reunidos em um só lugar: os relatórios do Impulsionar Negócios em cada estado, o potencial exportador das micro e pequenas
               empresas e os materiais de apoio para quem planeja ações nos territórios.
             </p>
             <nav aria-label="Estudos nesta página" className="mt-8 flex flex-wrap gap-2">
@@ -101,13 +101,13 @@ export default function Estudos({ base }) {
 
       <ImpulsionarNegocios base={base} />
 
-      <CorteSecao para="exportador" rotulo="Potencial exportador das MPEs para a UE" />
+      <CorteSecao para="exportador" rotulo="Potencial exportador das MPE para a UE" />
       <section id="exportador" aria-labelledby="exportador-titulo" className="bg-tema-bg px-4 pb-14 pt-12 sm:px-8 lg:px-12 lg:pb-20 lg:pt-16">
         <div className="mx-auto max-w-[1240px]">
           <h2 id="exportador-titulo" className="font-display text-[clamp(36px,4.6vw,64px)] font-extrabold leading-[0.98] tracking-[-0.02em] text-tema-tinta">
             Potencial exportador
             <br />
-            das MPEs para a UE
+            das MPE para a UE
           </h2>
           {/* bandeiras da UE e do Mercosul "apoiadas" no painel, como no protótipo */}
           <div className="relative mt-6">

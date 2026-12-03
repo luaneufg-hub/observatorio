@@ -8,7 +8,7 @@ import { geo } from '@/lib/geo';
 import { RAMPA_EMPRESAS, BASE } from '@/lib/escalas';
 import RF_UF from '@/lib/dados/retratos/rf-mpe-ativas-uf.json';
 import ATEND from '@/lib/dados/retratos/sebrae-atendimentos.json';
-import { UF_BY_SIGLA } from '@/lib/dados/ufs';
+import { UF_BY_SIGLA, deLugar } from '@/lib/dados/ufs';
 
 const W = 360;
 const H = 300;
@@ -94,7 +94,7 @@ export default function MapaMini({ t, base, onEscolher, pinos = [] }) {
 
   return (
     <figure className="overflow-hidden rounded-[22px] border border-tema-linha bg-[var(--tema-mapa)]">
-      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="group" aria-label={t.uf ? `Mapa dos municípios de ${UF_BY_SIGLA[t.uf].nome}` : 'Mapa dos estados do Brasil'}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="group" aria-label={t.uf ? `Mapa dos municípios ${deLugar(UF_BY_SIGLA[t.uf].nome, t.uf)}` : 'Mapa dos estados do Brasil'}>
         {!fc && <rect width={W} height={H} fill="transparent" />}
         {fc &&
           fc.features.map((f) => {

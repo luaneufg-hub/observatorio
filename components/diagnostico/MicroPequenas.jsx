@@ -9,7 +9,7 @@ import { InfoTip } from '../Card';
 import Contador, { useNaTela, useContagem } from './Contador';
 import { ATUALIZADO_EM } from '@/lib/dados/mpe';
 import { numerosDoTerritorio } from '@/lib/dados/mpeTerritorio';
-import { UF_BY_SIGLA } from '@/lib/dados/ufs';
+import { UF_BY_SIGLA, deLugar } from '@/lib/dados/ufs';
 import { Bandeira } from '../CaixaUF';
 import SeletorTerritorio, { BandeiraBrasil } from './SeletorTerritorio';
 import { carregarIGs } from '@/lib/dados/ig';
@@ -212,8 +212,8 @@ export default function MicroPequenas({ base, uf, mun, onBrasil, onUF, onMunicip
           </h2>
           <p className="max-w-[46ch] text-[15px] leading-relaxed text-tema-suave lg:pb-2">
             {uf
-              ? `Os grandes números dos pequenos negócios de ${mun ? mun.nome : nomeUF}: quantos são, quanto empregam e pagam, quantas mulheres empregam, em que setor se destacam, quanto o Sebrae alcança e o que o lugar produz.`
-              : 'Os grandes números dos pequenos negócios brasileiros: quanto produzem, empregam, pagam e exportam.'}
+              ? `Os grandes números dos pequenos negócios ${mun ? deLugar(mun.nome) : deLugar(nomeUF, uf)}: quantos são, quanto empregam e pagam, quantas mulheres empregam, em que setor se destacam, quanto o Sebrae alcança e o que o lugar produz.`
+              : 'Os grandes números dos pequenos negócios brasileiros: quanto produzem, empregam, pagam e exportam.'}{' '}
             Escolha o território abaixo ou toque em <span className="font-semibold">Onde estou</span>. O <span className="font-semibold">(i)</span> de cada cartão
             mostra a definição e a fonte.
           </p>

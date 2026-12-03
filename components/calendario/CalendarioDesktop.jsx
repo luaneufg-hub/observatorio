@@ -60,7 +60,7 @@ export default function CalendarioDesktop() {
               </div>
             </div>
             <p className="mt-3 max-w-[560px] text-[15px] leading-relaxed text-tema-suave">
-              Encontros de gestores, fóruns e premiações da Diretoria Técnica do Sebrae em {ANO}. Clique num evento para ver local, datas e público.
+              Encontros de gestores, fóruns e premiações da Diretoria Técnica do Sebrae em {ANO}. Clique em um evento para ver local, datas e público.
             </p>
           </div>
           <div className="ml-auto text-right text-[13px] text-tema-suave">

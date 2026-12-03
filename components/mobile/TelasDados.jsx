@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import Icon from '../Icon';
 import { asset } from '@/lib/asset';
 import { UF_BY_SIGLA, REGIOES } from '@/lib/dados/ufs';
-import { cartoes, caixasMPE, heroi, temas, trilha, GENTILICO, perfil, curto, GRUPOS_CARTAO, serieAberturas } from '@/lib/dados/mobile';
+import { cartoes, caixasMPE, heroi, temas, trilha, GENTILICO, perfil, curto, GRUPOS_CARTAO, serieAberturas, deTerritorio } from '@/lib/dados/mobile';
 import { pctTxt } from '@/lib/dados/comparar';
 import { Acordeao, Botao, CartaoNumero, Chamada, Chips, Folha, TituloTela, corKpi } from './ui';
 import MapaMini from './MapaMini';
@@ -84,7 +84,7 @@ export function TelaInicio({ ctx }) {
   const vis = g.ids ? g.ids.map((id) => lista.find((c) => c.id === id)) : lista.filter((c) => c.grupo === grupo);
   return (
     <>
-      <p className="text-[15px] text-tema-suave">Olá! Este é o retrato de</p>
+      <p className="text-[15px] text-tema-suave">Olá! Este é o retrato {deTerritorio(p).split(' ')[0]}</p>
       <button type="button" onClick={() => abrirBusca((nt) => setT(nt))} className="seta-gatilho group mt-0.5 flex max-w-full items-center gap-2 text-left">
         <h1 className="truncate font-display text-[34px] font-semibold leading-tight tracking-tight text-tema-tinta">{p.nome}</h1>
         <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-tema-card text-tema-tinta">
@@ -109,7 +109,7 @@ export function TelaInicio({ ctx }) {
       </div>
 
       <div className="mt-4">
-        <Chamada texto={<>Vai a campo? <strong>Gere o briefing de {p.nome}</strong> em um toque.</>} onClick={() => irPara('relatorios')} />
+        <Chamada texto={<>Vai a campo? <strong>Gere o briefing {deTerritorio(p)}</strong> em um toque.</>} onClick={() => irPara('relatorios')} />
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-3">

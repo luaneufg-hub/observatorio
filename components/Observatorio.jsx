@@ -8,7 +8,7 @@ import { URL_PINO_IP, URL_PINO_DO } from '@/lib/icones/pinosIG';
 import { Busca, Camadas, DropdownIndicadores, DropdownUF } from './Controles';
 import { construirPrancha } from './Prancha';
 import TiposPontos from './TiposPontos';
-import { UFS, UF_BY_SIGLA, REGIOES } from '@/lib/dados/ufs';
+import { UFS, UF_BY_SIGLA, REGIOES, oLugar } from '@/lib/dados/ufs';
 import { BIOMAS, BIOMA_BY_ID } from '@/lib/dados/biomas';
 import { GRUPOS, INDICADOR_BY_ID, DADOS, formatar, SETORES, quocienteLocacional, ATUALIZADO_EM, ehReal, tituloRanking } from '@/lib/dados/indicadores';
 import { carregarMunicipios, valoresMunicipais } from '@/lib/dados/municipios';
@@ -410,7 +410,7 @@ export default function Observatorio() {
         </nav>
         <SeletorTema tema={tema} onMudar={setTema} className="ml-auto lg:ml-0" />
         <a href="#" className="hidden whitespace-nowrap rounded-full bg-lima px-3.5 py-1.5 text-[14px] font-bold text-navy-2 sm:block">
-          login/ inscreva-se
+          login / inscreva-se
         </a>
       </header>
 
@@ -577,7 +577,7 @@ export default function Observatorio() {
             )}
 
             {/* Camadas */}
-            <Card icone="filtros" rotulo="Camadas do mapa" info="Liga e desliga as camadas sobre o mapa. 'Indicadores municipais' colore os municípios com o indicador selecionado; ao escolher uma UF ele é ligado automaticamente. 'Indicações geográficas' mostra as áreas de todas as IGs do lugar escolhido, com um ponto por IG; toque num ponto para abrir a IG.">
+            <Card icone="filtros" rotulo="Camadas do mapa" info="Liga e desliga as camadas sobre o mapa. 'Indicadores municipais' colore os municípios com o indicador selecionado; ao escolher uma UF ele é ligado automaticamente. 'Indicações geográficas' mostra as áreas de todas as IGs do lugar escolhido, com um pino por IG; toque em um pino para abrir a IG.">
               <Camadas
                 camadas={{ ...camadas, igs: !!programa?.startsWith('ig:todas') }}
                 onAlternar={(id) => {
@@ -747,7 +747,7 @@ export default function Observatorio() {
         onUF={irUF}
         onMunicipio={irMunicipio}
       />
-      <Setores lugar={mSel ? `${mSel.nome} (${mSel.uf})` : uf ? UF_BY_SIGLA[uf].nome : null} />
+      <Setores lugar={mSel ? `${mSel.nome} (${mSel.uf})` : uf ? oLugar(UF_BY_SIGLA[uf].nome, uf) : null} />
 
       {/* Comparar territórios */}
       <CorteSecao para="comparar" rotulo="Comparar" />

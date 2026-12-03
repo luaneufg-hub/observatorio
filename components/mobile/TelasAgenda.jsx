@@ -2,16 +2,16 @@
 // Calendário de eventos (agenda FICTÍCIA de demonstração) e gerador de briefing georreferenciado.
 import { useMemo, useState } from 'react';
 import Icon from '../Icon';
-import { OBJETIVOS, SECOES_BRIEFING, montarBriefing, briefingEmTexto, municipioMaisProximo } from '@/lib/dados/mobile';
+import { OBJETIVOS, SECOES_BRIEFING, montarBriefing, briefingEmTexto, municipioMaisProximo, deTerritorio } from '@/lib/dados/mobile';
 import { CAT_BY_ID, chaveDia, localTexto, noDia, nomeMes, periodo, proximos, tomCat } from '@/lib/dados/calendario';
 import BotoesAgenda from '../calendario/BotoesAgenda';
-import { UF_BY_SIGLA } from '@/lib/dados/ufs';
+import { UF_BY_SIGLA, deLugar } from '@/lib/dados/ufs';
 import { Acordeao, Botao, Chips, Folha, TituloTela, useGuardado } from './ui';
 
 
 // ------------------------------------------------------------------ Calendário (Calendário Sebrae DITEC 2026)
 const SEM = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
-const SEM_LONGO = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const SEM_LONGO = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
 
 export function TelaCalendario({ ctx }) {
   const { t, setT, agenda, irPara, setBriefingPara } = ctx;
@@ -37,7 +37,7 @@ export function TelaCalendario({ ctx }) {
       <section className="rounded-[28px] bg-tema-card p-4" aria-label="Mês">
         <div className="mb-3 flex items-center justify-between px-1">
           <p className="text-[15px] text-tema-tinta">
-            <strong className="font-semibold">{dia.getDate()} {nomeMes(dia.getMonth()).slice(0, 3)}., 26</strong> <span className="text-tema-suave">{SEM_LONGO[dia.getDay()]}</span>
+            <strong className="font-semibold">{dia.getDate()} de {nomeMes(dia.getMonth())} de {dia.getFullYear()}</strong> <span className="text-tema-suave">{SEM_LONGO[dia.getDay()]}</span>
           </p>
           <div className="flex items-center gap-1">
             <button type="button" disabled={mes === 0} onClick={() => setMes((m) => m - 1)} aria-label="Mês anterior" className="grid h-9 w-9 place-items-center rounded-full text-tema-tinta disabled:opacity-30">
@@ -127,7 +127,7 @@ export function TelaCalendario({ ctx }) {
                   irPara('relatorios');
                 }}
               >
-                <Icon name="documento2" size={18} /> Briefing de {ev.mun ? ev.mun.nome : UF_BY_SIGLA[ev.uf].nome}
+                <Icon name="documento2" size={18} /> Briefing {ev.mun ? deLugar(ev.mun.nome) : deLugar(UF_BY_SIGLA[ev.uf].nome, ev.uf)}
               </Botao>
             )}
           </div>
@@ -328,7 +328,7 @@ export function TelaBriefing({ ctx }) {
         </Acordeao>
       </div>
       <Botao className="mt-6 w-full" onClick={gerar} disabled={!secoes.length}>
-        <Icon name="documento2" size={18} /> Gerar briefing de {p.nome}
+        <Icon name="documento2" size={18} /> Gerar briefing {deTerritorio(p)}
       </Botao>
     </>
   );

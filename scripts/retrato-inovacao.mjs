@@ -22,7 +22,7 @@ export const TEMAS = [
   { id: 'capital', nome: 'Educação e talentos', medidas: ['IDEB Ensino Fundamental', 'IDEB Ensino Médio', 'Matrículas STEM por 1k', 'Conclusões STEM por 1k', 'Matrículas Técnico por 10k', 'Força Trabalho Superior'] },
   { id: 'infra', nome: 'Conectividade e energia', medidas: ['Cobertura Banda Larga Fixa', 'Velocidade Banda Larga Fixa', 'Cobertura Banda Larga Móvel', 'Participação Renováveis'] },
   { id: 'conhecimento', nome: 'Conhecimento e tecnologia', medidas: ['Depósitos Patentes por 100k', 'Marcas Registradas por 10k', 'Desenhos Industriais por 100k', 'Emprego Alta Média-Alta Tech', 'Variação Emprego Conhecimento', 'Massa Salarial Inovadores', 'Renda Média TI Inovação', 'Exportações Criativas per Capita', 'Importações Alta Tech per Capita'] },
-  { id: 'startups', nome: 'Startups e base tecnológica', medidas: ['Startups Ativas por 10k', 'Densidade EBTs por 10k'] },
+  { id: 'startups', nome: 'Startups de base tecnológica', medidas: ['Startups Ativas por 10k', 'Densidade EBTs por 10k'] },
 ];
 // ordem dos valores por município: [geral, temas…, startups, ebts] e depois os percentis na mesma ordem
 const CAMPOS = ['geral', ...TEMAS.map((t) => t.id), 'startups_ativas', 'ebts'];
