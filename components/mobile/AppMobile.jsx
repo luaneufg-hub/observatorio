@@ -9,6 +9,7 @@ import { carregarMunicipios, buscarMunicipios, normaliza } from '@/lib/dados/mun
 import { carregarIGs } from '@/lib/dados/ig';
 import { carregarProgramas } from '@/lib/dados/sebraeTerritorio';
 import { UFS } from '@/lib/dados/ufs';
+import { REGIOES_CMP } from '@/lib/dados/comparar';
 import { ATUALIZADO_EM } from '@/lib/dados/indicadores';
 import { perfil, municipioMaisProximo } from '@/lib/dados/mobile';
 import { eventosComMunicipio, proximos, periodo, localTexto } from '@/lib/dados/calendario';
@@ -74,7 +75,7 @@ export default function AppMobile() {
   }, [t, base]);
   const setT = useCallback((nt) => setTRaw(nt.mun ? { uf: nt.mun.uf, mun: { cod: nt.mun.cod, nome: nt.mun.nome, uf: nt.mun.uf } } : nt.uf ? { uf: nt.uf } : {}), [setTRaw]);
   useEffect(() => {
-    if (comparar[0].uf == null && comparar[1].uf == null && (tt.uf || tt.mun)) setComparar([tt, tt.mun ? { uf: tt.uf } : {}]);
+    if (comparar[0].uf == null && comparar[1].uf == null && !comparar[0].reg && !comparar[1].reg && (tt.uf || tt.mun)) setComparar([tt, tt.mun ? { uf: tt.uf } : {}]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tt.uf, tt.mun?.cod]);
 
@@ -87,7 +88,8 @@ export default function AppMobile() {
     setMenu(false);
     window.scrollTo({ top: 0 });
   }, []);
-  const abrirBusca = useCallback((fn) => setBusca(() => fn), []);
+  // opcoes.regioes: a busca do Comparar também oferece as cinco regiões
+  const abrirBusca = useCallback((fn, opcoes = {}) => setBusca({ fn, ...opcoes }), []);
 
   const ctx = { p, t: tt, setT, base, extras, irPara, agenda, comparar, setComparar, abrirBusca, briefingPara, setBriefingPara, onAvancada: irParaAvancada };
 
@@ -171,7 +173,7 @@ export default function AppMobile() {
 
             {menu && <Menu tema={tema} setTema={setTema} irPara={irPara} onFechar={() => setMenu(false)} onSair={() => { try { window.sessionStorage.removeItem('obs-mobile-entrou'); } catch { /* */ } setEntrou(false); setMenu(false); }} />}
             <Notificacoes aberta={notif} onFechar={() => setNotif(false)} agenda={agenda} irPara={irPara} />
-            <Busca aberta={!!busca} base={base} onFechar={() => setBusca(null)} onEscolher={(nt) => { busca?.(nt); setBusca(null); }} />
+            <Busca aberta={!!busca} base={base} regioes={!!busca?.regioes} onFechar={() => setBusca(null)} onEscolher={(nt) => { busca?.fn?.(nt); setBusca(null); }} />
           </>
         )}
       </div>
@@ -273,7 +275,7 @@ function Notificacoes({ aberta, onFechar, agenda, irPara }) {
 }
 
 // ------------------------------------------------------------------ busca
-function Busca({ aberta, base, onFechar, onEscolher }) {
+function Busca({ aberta, base, regioes, onFechar, onEscolher }) {
   const [q, setQ] = useState('');
   const [aviso, setAviso] = useState('');
   useEffect(() => {
@@ -284,6 +286,7 @@ function Busca({ aberta, base, onFechar, onEscolher }) {
   }, [aberta]);
   const n = normaliza(q.trim());
   const ufs = n ? UFS.filter((u) => normaliza(u.nome).includes(n) || u.sigla.toLowerCase() === n) : [];
+  const regs = regioes ? (n ? REGIOES_CMP.filter((r) => normaliza(r.nome).includes(n.replace(/^regiao\s*/, '')) || (n.startsWith('regi') && 'regiao'.startsWith(n))) : REGIOES_CMP) : [];
   const muns = base && n.length >= 2 ? buscarMunicipios(base, q.trim(), 8) : [];
   const localizar = () => {
     setAviso('Procurando sua localização…');
@@ -305,7 +308,7 @@ function Busca({ aberta, base, onFechar, onEscolher }) {
       </label>
       <div className="flex h-12 items-center gap-3 rounded-full border border-tema-linha bg-tema-bg px-4">
         <Icon name="busca" size={20} className="text-tema-suave" />
-        <input id="busca-mobile" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="escolha um estado ou município" autoComplete="off" className="min-w-0 flex-1 bg-transparent text-[15px] text-tema-tinta outline-none placeholder:text-tema-apagado" />
+        <input id="busca-mobile" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={regioes ? "escolha uma região, um estado ou um município" : "escolha um estado ou município"} autoComplete="off" className="min-w-0 flex-1 bg-transparent text-[15px] text-tema-tinta outline-none placeholder:text-tema-apagado" />
       </div>
       <button type="button" onClick={localizar} className="mt-3 flex w-full items-center gap-3 rounded-2xl bg-lima px-4 py-3 text-left text-[15px] font-semibold text-navy">
         <Icon name="recentrar" size={20} /> Usar minha localização
@@ -323,6 +326,13 @@ function Busca({ aberta, base, onFechar, onEscolher }) {
             </button>
           </li>
         )}
+        {regs.map((r) => (
+          <li key={r.id}>
+            <button type="button" className={linha} onClick={() => onEscolher({ reg: r.id })}>
+              <span className="grid h-6 w-8 place-items-center rounded-md bg-navy-2 text-[11px] font-bold text-lima">{r.id}</span> {r.nome}
+            </button>
+          </li>
+        ))}
         {(n ? ufs : UFS).map((u) => (
           <li key={u.sigla}>
             <button type="button" className={linha} onClick={() => onEscolher({ uf: u.sigla })}>
@@ -337,7 +347,7 @@ function Busca({ aberta, base, onFechar, onEscolher }) {
             </button>
           </li>
         ))}
-        {n && !ufs.length && !muns.length && <li className="px-3 py-3 text-[14px] text-tema-suave">Nenhum território encontrado.</li>}
+        {n && !ufs.length && !muns.length && !regs.length && <li className="px-3 py-3 text-[14px] text-tema-suave">Nenhum território encontrado.</li>}
       </ul>
     </Folha>
   );

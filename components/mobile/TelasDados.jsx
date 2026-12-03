@@ -394,7 +394,7 @@ export function TelaComparar({ ctx }) {
   const cb = cartoes(pb, b);
   const [det, setDet] = useState(null);
   const lado = (i) => (
-    <button type="button" onClick={() => abrirBusca((nt) => setComparar(i === 0 ? [nt, b] : [a, nt]))} className="flex w-full items-center gap-2 rounded-full bg-tema-card px-4 py-3 text-left text-[14px] text-tema-tinta">
+    <button type="button" onClick={() => abrirBusca((nt) => setComparar(i === 0 ? [nt, b] : [a, nt]), { regioes: true })} className="flex w-full items-center gap-2 rounded-full bg-tema-card px-4 py-3 text-left text-[14px] text-tema-tinta">
       <span aria-hidden="true" className="h-3.5 w-3.5 flex-none rounded-full" style={{ background: corKpi(i === 0 ? 'lima' : 'lavanda') }} />
       <span className="min-w-0 flex-1 truncate">{(i === 0 ? pa : pb).nome}</span>
       <span className="text-[12px] text-tema-suave">trocar</span>
