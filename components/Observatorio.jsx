@@ -242,6 +242,8 @@ export default function Observatorio() {
   /* ---------------------------------------------------- destaque de programa Sebrae */
   const [programa, setPrograma] = useState(null);
   const [destaqueMapa, setDestaqueMapa] = useState(null);
+  // visão de todas as IGs: o mapa fica cinza, com as áreas das IGs; a legenda passa a ser a das IGs
+  const vendoIGs = !!destaqueMapa?.igs;
   useEffect(() => {
     if (!programa || !base) return setDestaqueMapa(null);
     let vivo = true;
@@ -657,6 +659,16 @@ export default function Observatorio() {
           {modo !== 'destaques' && legenda.length > 0 && (
             <>
             {/* versão compacta (celular): uma faixa de cores com mínimo e máximo */}
+            {vendoIGs ? (
+              <div className="absolute bottom-9 left-3 right-16 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-white/95 p-2.5 text-[11px] text-[#2b2b30] shadow-flutuante sm:hidden">
+                {LEGENDA_IGS.map((l) => (
+                  <span key={l.rotulo} className="inline-flex items-center gap-1.5">
+                    {l.pino ? <img src={l.pino} alt="" className="h-4 w-auto" /> : <span className="h-2.5 w-4 rounded-[3px]" style={{ background: l.cor }} />}
+                    {l.curto}
+                  </span>
+                ))}
+              </div>
+            ) : (
             <div className="absolute bottom-9 left-3 right-16 z-10 rounded-xl bg-white/95 p-2.5 shadow-flutuante sm:hidden">
               <div className="flex gap-0.5">
                 {legenda.map((l, i) => (
@@ -668,7 +680,24 @@ export default function Observatorio() {
                 <span className="truncate text-right">{categorico ? legenda[legenda.length - 1].rotulo : legenda[legenda.length - 1].rotulo.split(' – ').pop()}</span>
               </div>
             </div>
+            )}
             <div className="absolute bottom-6 left-5 z-10 hidden w-[230px] rounded-2xl bg-white/95 p-3.5 shadow-flutuante backdrop-blur sm:block">
+              {vendoIGs ? (
+                <>
+                  <span className="mb-2 block truncate text-[12px] font-medium text-[#6b6b70]">Indicações geográficas</span>
+                  <ul className="grid gap-1.5 text-[12px] text-[#2b2b30]">
+                    {LEGENDA_IGS.map((l) => (
+                      <li key={l.rotulo} className="flex items-center gap-2">
+                        <span className="grid w-6 flex-none place-items-center">
+                          {l.pino ? <img src={l.pino} alt="" className="h-[18px] w-auto" /> : <span className="h-3 w-6 rounded-[3px]" style={{ background: l.cor }} />}
+                        </span>
+                        {l.rotulo}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+              <>
               <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="truncate text-[12px] font-medium text-[#6b6b70]">{ind.titulo}</span>
                 <InfoTip titulo="Como ler a legenda" lado="esquerda">
@@ -684,6 +713,8 @@ export default function Observatorio() {
                 ))}
               </ul>
               {soEstado && <p className="mt-1.5 text-[10.5px] italic leading-snug text-cinza">Disponível só por estado: o mapa não mostra os municípios para este indicador.</p>}
+              </>
+              )}
               {camadas.sebrae && (
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[#efeae2] pt-2 text-[11.5px] text-[#2b2b30]">
                   <span className="inline-flex items-center gap-1.5">
@@ -728,6 +759,13 @@ export default function Observatorio() {
     </div>
   );
 }
+
+const LEGENDA_IGS = [
+  { rotulo: 'Município na área de uma IG', curto: 'Área de IG', cor: '#8A9136' },
+  { rotulo: 'Indicação de Procedência', curto: 'IP', pino: URL_PINO_IP },
+  { rotulo: 'Denominação de Origem', curto: 'DO', pino: URL_PINO_DO },
+  { rotulo: 'Sem indicação geográfica', curto: 'Sem IG', cor: DIM },
+];
 
 function CaixaHover({ info, ind, valorTexto, area }) {
   const w = area.current?.clientWidth || 1000;

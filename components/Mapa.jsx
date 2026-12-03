@@ -197,6 +197,8 @@ const Mapa = forwardRef(function Mapa(
         map.addLayer({ id: `prog-${src}-dim`, type: 'fill', source: src, layout: { visibility: 'none' }, filter: ['!', ['in', ['get', 'cod'], ['literal', []]]], paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.62 } });
         map.addLayer({ id: `prog-${src}-fill`, type: 'fill', source: src, layout: { visibility: 'none' }, filter: ['in', ['get', 'cod'], ['literal', []]], paint: { 'fill-color': '#D81E5B', 'fill-opacity': 0.88 } });
         map.addLayer({ id: `prog-${src}-line`, type: 'line', source: src, layout: { visibility: 'none' }, filter: ['in', ['get', 'cod'], ['literal', []]], paint: { 'line-color': '#D81E5B', 'line-width': src === 'mun-uf' ? 1.4 : 0.7 } });
+        // limites de todos os municípios sobre o fundo cinza (visão de todas as IGs)
+        map.addLayer({ id: `prog-${src}-limites`, type: 'line', source: src, layout: { visibility: 'none', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': src === 'mun-uf' ? 0.9 : ['interpolate', ['linear'], ['zoom'], 3, 0.35, 7, 0.9] } });
       }
       // área da Indicação Geográfica em foco, com a malha detalhada do estado (nítida no zoom)
       map.addSource('ig-det', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
@@ -416,6 +418,12 @@ const Mapa = forwardRef(function Mapa(
       }
       map.setLayoutProperty(`prog-${src}-dim`, 'visibility', on ? 'visible' : 'none');
       map.setFilter(`prog-${src}-dim`, ['!', filtro]);
+      // todas as IGs: em vez do véu claro sobre o indicador, o mapa cinza padrão com os limites municipais
+      const cinza = on && !!destaque?.igs;
+      map.setPaintProperty(`prog-${src}-dim`, 'fill-color', cinza ? DIM : '#ffffff');
+      map.setPaintProperty(`prog-${src}-dim`, 'fill-opacity', cinza ? 1 : 0.62);
+      map.setPaintProperty(`prog-${src}-fill`, 'fill-opacity', cinza ? 1 : 0.88);
+      map.setLayoutProperty(`prog-${src}-limites`, 'visibility', cinza ? 'visible' : 'none');
     }
   }, [pronto, destaque, munUF, munBR]);
 
