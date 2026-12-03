@@ -296,7 +296,7 @@ export default function SeletorTerritorio({ base, uf, mun, onBrasil, onUF, onMun
           type="button"
           onClick={ondeEstou}
           disabled={geoEstado.s === 'buscando' || !base}
-          className="ml-auto inline-flex flex-none items-center justify-center gap-2 rounded-full bg-lima max-sm:w-full px-3.5 py-2 text-[13.5px] font-bold text-navy-2 transition hover:brightness-95 disabled:opacity-70 [--icon-2:theme(colors.azul)]"
+          className="ml-auto inline-flex flex-none items-center justify-center gap-2 rounded-full bg-lima max-sm:w-full px-4 py-2 sm:mr-1.5 text-[13.5px] font-bold text-navy-2 transition hover:brightness-95 disabled:opacity-70 [--icon-2:theme(colors.azul)]"
         >
           {geoEstado.s === 'buscando' ? (
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-navy-2 border-t-transparent" aria-hidden />

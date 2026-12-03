@@ -1,5 +1,5 @@
 'use client';
-// "Comparar": dois territórios lado a lado (Brasil, estado ou município, com um setor opcional).
+// "Comparar": dois territórios lado a lado (Brasil, região, estado ou município, com um setor opcional).
 // Segue o protótipo (Região 1 × Região 2, Principais Indicadores com "Temos um resumo pra você!")
 // e, abaixo, um relatório em abas inspirado no Observatório Sebrae Startups, com o kit da página.
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -10,7 +10,7 @@ import { UFS, UF_BY_SIGLA } from '@/lib/dados/ufs';
 import { buscarMunicipios, normaliza } from '@/lib/dados/municipios';
 import { carregarIGs, produtoCurto } from '@/lib/dados/ig';
 import { carregarProgramas } from '@/lib/dados/sebraeTerritorio';
-import { perfil, resumo, variacao, pctTxt, SETORES_CMP, SETOR_CMP_BY_ID } from '@/lib/dados/comparar';
+import { perfil, resumo, variacao, pctTxt, SETORES_CMP, SETOR_CMP_BY_ID, REGIOES_CMP, REGIAO_CMP_BY_ID } from '@/lib/dados/comparar';
 import INOV from '@/lib/dados/retratos/inovacao.json';
 
 const nf0 = (v) => Math.round(v).toLocaleString('pt-BR');
@@ -41,9 +41,19 @@ function BandeiraBR({ className }) {
     </svg>
   );
 }
-function BandeiraLugar({ uf, className }) {
+// região: um selo com a sigla (N, NE, CO, SE, S) no lugar da bandeira
+function SeloRegiao({ reg, className }) {
+  return (
+    <span className={`grid place-items-center rounded-[2px] bg-navy-2 font-display text-[11px] font-extrabold leading-none text-lima ${className}`} role="img" aria-label={REGIAO_CMP_BY_ID[reg]?.nome}>
+      {reg}
+    </span>
+  );
+}
+function BandeiraLugar({ uf, reg, className }) {
+  if (reg) return <SeloRegiao reg={reg} className={className} />;
   return uf ? <Bandeira uf={uf} className={className} /> : <BandeiraBR className={className} />;
 }
+const ehRegiao = (v) => typeof v === 'string' && v.startsWith('R-');
 
 /* ------------------------------------------------------------------ seleção de cada região */
 function Campo({ rotulo, children, id }) {
@@ -64,9 +74,11 @@ function Busca({ base, onEscolher, id }) {
   const ufs = n.length >= 2 ? UFS.filter((u) => normaliza(u.nome).includes(n) || u.sigla.toLowerCase() === n).slice(0, 3) : [];
   const muns = base && n.length >= 2 ? buscarMunicipios(base, q, 6) : [];
   const brasil = n.length >= 2 && 'brasil'.startsWith(n);
-  const itens = [...(brasil ? [{ tipo: 'br' }] : []), ...ufs.map((u) => ({ tipo: 'uf', u })), ...muns.map((m) => ({ tipo: 'mun', m }))];
+  const regs = n.length >= 2 ? REGIOES_CMP.filter((r) => normaliza(r.nome).includes(n.replace(/^regiao\s*/, '')) || (n.startsWith('regi') && 'regiao'.startsWith(n))) : [];
+  const itens = [...(brasil ? [{ tipo: 'br' }] : []), ...regs.map((r) => ({ tipo: 'reg', r })), ...ufs.map((u) => ({ tipo: 'uf', u })), ...muns.map((m) => ({ tipo: 'mun', m }))];
   const escolher = (it) => {
     if (it.tipo === 'br') onEscolher({ uf: 'BR', mun: null });
+    else if (it.tipo === 'reg') onEscolher({ uf: `R-${it.r.id}`, mun: null });
     else if (it.tipo === 'uf') onEscolher({ uf: it.u.sigla, mun: null });
     else onEscolher({ uf: it.m.uf, mun: it.m.cod });
     setQ('');
@@ -90,7 +102,7 @@ function Busca({ base, onEscolher, id }) {
           if (e.key === 'Enter' && itens[0]) escolher(itens[0]);
           if (e.key === 'Escape') setAberto(false);
         }}
-        placeholder="escolha um estado ou município"
+        placeholder="escolha uma região, um estado ou um município"
         autoComplete="off"
         role="combobox"
         aria-expanded={aberto && itens.length > 0}
@@ -107,9 +119,9 @@ function Busca({ base, onEscolher, id }) {
                 onClick={() => escolher(it)}
                 className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-[14px] text-[#232122] hover:bg-off"
               >
-                {it.tipo === 'br' ? <BandeiraBR className="h-3.5 w-5 flex-none" /> : <Bandeira uf={it.tipo === 'uf' ? it.u.sigla : it.m.uf} className="h-3.5 w-5 flex-none" />}
-                <span className="min-w-0 flex-1 truncate">{it.tipo === 'br' ? 'Brasil' : it.tipo === 'uf' ? it.u.nome : it.m.nome}</span>
-                <span className="text-[12px] text-cinza">{it.tipo === 'br' ? 'país' : it.tipo === 'uf' ? 'estado' : it.m.uf}</span>
+                {it.tipo === 'br' ? <BandeiraBR className="h-3.5 w-5 flex-none" /> : it.tipo === 'reg' ? <SeloRegiao reg={it.r.id} className="h-3.5 w-5 flex-none !text-[8px]" /> : <Bandeira uf={it.tipo === 'uf' ? it.u.sigla : it.m.uf} className="h-3.5 w-5 flex-none" />}
+                <span className="min-w-0 flex-1 truncate">{it.tipo === 'br' ? 'Brasil' : it.tipo === 'reg' ? it.r.nome : it.tipo === 'uf' ? it.u.nome : it.m.nome}</span>
+                <span className="text-[12px] text-cinza">{it.tipo === 'br' ? 'país' : it.tipo === 'reg' ? 'região' : it.tipo === 'uf' ? 'estado' : it.m.uf}</span>
               </button>
             </li>
           ))}
@@ -121,26 +133,36 @@ function Busca({ base, onEscolher, id }) {
 
 function Regiao({ n, lado, base, onMudar }) {
   const ufsOrd = useMemo(() => [...UFS].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), []);
-  const muns = useMemo(() => (lado.uf && lado.uf !== 'BR' && base ? [...(base.porUF[lado.uf] || [])].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')) : []), [lado.uf, base]);
+  const ufReal = lado.uf && lado.uf !== 'BR' && !ehRegiao(lado.uf);
+  const muns = useMemo(() => (ufReal && base ? [...(base.porUF[lado.uf] || [])].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')) : []), [lado.uf, base]);
   const p = `reg${n}`;
   return (
     <fieldset className="grid content-start gap-4">
-      <legend className="mb-3 font-display text-[22px] font-extrabold text-tema-tinta">Região {n}</legend>
+      <legend className="mb-3 font-display text-[22px] font-extrabold text-tema-tinta">Território {n}</legend>
       <Busca id={`${p}-busca`} base={base} onEscolher={(v) => onMudar({ ...lado, ...v })} />
-      <Campo rotulo="Estado" id={`${p}-uf`}>
+      <Campo rotulo="Região ou estado" id={`${p}-uf`}>
         <select id={`${p}-uf`} className={SELECT} value={lado.uf || ''} onChange={(e) => onMudar({ ...lado, uf: e.target.value || null, mun: null })}>
           <option value="">Selecione</option>
           <option value="BR">Brasil (todos os estados)</option>
-          {ufsOrd.map((u) => (
-            <option key={u.sigla} value={u.sigla}>
-              {u.nome}
-            </option>
-          ))}
+          <optgroup label="Regiões">
+            {REGIOES_CMP.map((r) => (
+              <option key={r.id} value={`R-${r.id}`}>
+                {r.nome}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Estados">
+            {ufsOrd.map((u) => (
+              <option key={u.sigla} value={u.sigla}>
+                {u.nome}
+              </option>
+            ))}
+          </optgroup>
         </select>
       </Campo>
       <Campo rotulo="Município" id={`${p}-mun`}>
         <select id={`${p}-mun`} className={SELECT} disabled={!muns.length} value={lado.mun || ''} onChange={(e) => onMudar({ ...lado, mun: e.target.value ? +e.target.value : null })}>
-          <option value="">{lado.uf && lado.uf !== 'BR' ? 'Todo o estado' : 'Selecione um estado antes'}</option>
+          <option value="">{ufReal ? 'Todo o estado' : ehRegiao(lado.uf) ? 'Toda a região' : 'Selecione um estado antes'}</option>
           {muns.map((m) => (
             <option key={m.cod} value={m.cod}>
               {m.nome}
@@ -168,13 +190,14 @@ function Cabecalho({ p }) {
     <div className="flex h-[60px] overflow-hidden rounded-xl">
       <span className="grid w-[64px] flex-none place-items-center bg-magenta">
         <span className="grid h-[30px] w-[42px] place-items-center rounded-[3px] bg-white p-[3px]">
-          <BandeiraLugar uf={p.nivel === 'br' ? null : p.uf} className="h-full w-full" />
+          <BandeiraLugar uf={p.nivel === 'br' ? null : p.uf} reg={p.reg} className="h-full w-full" />
         </span>
       </span>
       <span className="flex min-w-0 flex-1 items-center justify-center bg-[#36BF76] px-3 text-center">
         <span className="min-w-0">
           <span className="block truncate font-display text-[clamp(20px,2.4vw,30px)] font-extrabold leading-tight text-white">{p.nome}</span>
           {p.nivel === 'mun' && <span className="block text-[12px] font-semibold text-white/90">{UF_BY_SIGLA[p.uf].nome}</span>}
+          {p.nivel === 'reg' && <span className="block text-[12px] font-semibold text-white/90">{p.ufs.join(' · ')}</span>}
         </span>
       </span>
     </div>
@@ -265,6 +288,7 @@ function Lados({ perfis, render }) {
         <div key={i} className={`min-w-0 ${i === 1 ? 'md:border-l md:border-white/15 md:pl-10' : ''}`}>
           <h4 className="font-display text-[clamp(24px,2.6vw,34px)] font-extrabold leading-tight text-white">{p.nome}</h4>
           {p.nivel === 'mun' && <p className="text-[13px] text-white/70">{UF_BY_SIGLA[p.uf].nome}</p>}
+          {p.nivel === 'reg' && <p className="text-[13px] text-white/70">{p.ufs.join(' · ')}</p>}
           {render(p, i)}
         </div>
       ))}
@@ -546,6 +570,7 @@ export default function Comparar({ base }) {
         if (!l.uf) return null;
         const mun = l.mun && base ? base.porCod.get(l.mun) : null;
         if (l.mun && !mun) return null; // municípios ainda carregando
+        if (ehRegiao(l.uf)) return REGIAO_CMP_BY_ID[l.uf.slice(2)] ? perfil({ reg: l.uf.slice(2) }, base, { igs, programas }) : null;
         return perfil({ uf: l.uf === 'BR' ? null : l.uf, mun }, base, { igs, programas });
       }),
     [lados, base, igs, programas],
@@ -574,7 +599,7 @@ export default function Comparar({ base }) {
             </button>
           </h2>
           <p className="mx-auto mt-4 max-w-[62ch] text-[15px] leading-relaxed text-tema-suave">
-            O raio-x de dois territórios lado a lado. Escolha o Brasil, um estado ou um município em cada região e, se quiser, um setor. O relatório reúne pequenos negócios,
+            O raio-x de dois territórios lado a lado. Escolha o Brasil, uma região, um estado ou um município em cada território e, se quiser, um setor. O relatório reúne pequenos negócios,
             setores, trabalho e renda, cadeias produtivas, inovação e a presença do Sebrae, com dados da API do Observatório.
           </p>
         </div>
@@ -607,7 +632,7 @@ export default function Comparar({ base }) {
             </div>
 
             {!completos ? (
-              <p className="mt-10 text-center text-[15px] text-tema-suave">{lados.some((l) => !l.uf) ? 'Escolha as duas regiões para ver a comparação.' : 'Carregando os dados dos municípios…'}</p>
+              <p className="mt-10 text-center text-[15px] text-tema-suave">{lados.some((l) => !l.uf) ? 'Escolha os dois territórios para ver a comparação.' : 'Carregando os dados dos municípios…'}</p>
             ) : (
               <div id="relatorio">
                 {/* principais indicadores */}
