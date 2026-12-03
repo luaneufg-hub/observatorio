@@ -410,7 +410,7 @@ export default function Observatorio() {
         </nav>
         <SeletorTema tema={tema} onMudar={setTema} className="ml-auto lg:ml-0" />
         <a href="#" className="hidden whitespace-nowrap rounded-full bg-lima px-3.5 py-1.5 text-[14px] font-bold text-navy-2 sm:block">
-          login / inscreva-se
+          Entrar / inscreva-se
         </a>
       </header>
 

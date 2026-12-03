@@ -93,13 +93,16 @@ A documentação oficial das fontes do Observatório fica em https://observatori
 
 **Estratégia "sempre atualizado":** o site consulta a API ao abrir e, se ela falhar (rede, CORS ou chave), usa o último retrato salvo.
 
-### O que ainda é ilustrativo
+### O que ainda é ilustrativo ou está pendente
 
+- **Destaques setoriais:** só Boa Esperança do Norte (MT), criado depois da base de setores, aparece com valor fictício.
+- **Programas do Sebrae:** reais (API ou último retrato salvo); só viram fictícios se a API e o retrato falharem.
 - **Interiorização:** só existe por estado (é a parcela fora da capital); com a camada municipal ligada, o mapa mostra o estado e avisa "disponível só por estado".
-- **Densidade empresarial:** real por estado e por município (pequenos negócios ativos ÷ população do Censo 2022). Boa Esperança do Norte (MT), criado depois do Censo, fica sem valor.
-- **Destaques setoriais por município:** são ilustrativos onde falta o dado de setor da API.
-- **Programas do Sebrae:** ficam ilustrativos só se a API e o retrato falharem.
-- **Painel de MPE:** alguns cartões de estado e de município, com o selo "fictício".
+- **Densidade empresarial:** real por estado e por município (Censo 2022); Boa Esperança do Norte (MT) fica sem valor.
+- **Setores:** dados só do Brasil, sem recorte por estado ou município.
+- **Pontos de atendimento:** unidades do SAS sem coordenada (ou com coordenada em outro município) ficam no centro do município; agências do RS e escritórios do AM vêm de fontes complementares; sede e escritório regional não se distinguem no SAS.
+- **Em preparação:** "Participação de pessoas pretas" (mobile, sem fonte por território), "Infográficos e materiais" (Estudos, aguarda a lista) e a Fase 2 de Sergipe no Impulsionar Negócios (o link do painel aponta para o RS).
+- **Entrar / inscreva-se:** botão sem destino no protótipo.
 
 ## Mapa
 
