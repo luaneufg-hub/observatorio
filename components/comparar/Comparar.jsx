@@ -7,7 +7,8 @@ import Icon from '../Icon';
 import { InfoTip } from '../Card';
 import LogoObservatorio from '../LogoObservatorio';
 import { Bandeira } from '../CaixaUF';
-import { UFS, UF_BY_SIGLA } from '@/lib/dados/ufs';
+import { UFS, UF_BY_SIGLA, emLugar } from '@/lib/dados/ufs';
+import { reais as reaisCurto } from '@/lib/dados/producao';
 import { buscarMunicipios, normaliza } from '@/lib/dados/municipios';
 import { carregarIGs, produtoCurto } from '@/lib/dados/ig';
 import { carregarProgramas } from '@/lib/dados/sebraeTerritorio';
@@ -279,10 +280,16 @@ function FonteInfo({ texto, fonte }) {
     </>
   );
 }
-const INFO_CADEIA = {
-  texto: 'É o produto agropecuário ou extrativista de maior valor de produção no território em 2024. O critério é do Observatório, aplicado aos dados do IBGE; o IBGE não define uma "cadeia de referência".',
-  fonte: 'IBGE · PAM, PPM e PEVS 2024 (API do Observatório)',
-};
+// mesma explicação do cartão "cadeia produtiva de referência" de Micro e pequenas empresas (sem a parte das IGs,
+// que o relatório já mostra na aba de inovação)
+function infoCadeia(p) {
+  const onde = p.nivel === 'br' ? 'no Brasil' : p.nivel === 'reg' ? `na ${p.nome}` : p.nivel === 'uf' ? emLugar(p.nome, p.uf) : `em ${p.nome}`;
+  const top = p.cadeias.slice(0, 3).map(([prod, v]) => `${prod} (${reaisCurto(v)})`).join(', ');
+  return {
+    texto: `Produto agropecuário ou extrativo de maior valor de produção ${onde} em 2024, somando lavouras (PAM), produtos de origem animal (PPM) e extração vegetal (PEVS) do IBGE${top ? `: ${top}` : ''}. A pecuária de corte não entra nessas pesquisas.${p.nivel === 'reg' ? ' Na região, somam-se os cinco produtos de maior valor de cada estado.' : ''}`,
+    fonte: 'IBGE · PAM, PPM e PEVS 2024 (API do Observatório)',
+  };
+}
 const TEXTO_BORBOLETA =
   'Cada barra é o percentil: a parte dos municípios do país que ficam atrás do território no índice geral e em cada tema. Os temas reúnem medidas como gestão fiscal e sobrevivência das empresas, IDEB e cursos técnicos, banda larga e energia renovável, patentes e emprego em tecnologia, startups e empresas de base tecnológica.';
 const FONTE_INOV = `Sebrae · Indicadores Municipais de Inovação ${INOV.ano} (API do Observatório)`;
@@ -342,7 +349,7 @@ function PainelVisao({ perfis, setores, aba }) {
             </div>
             <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-7">
               <Item icone={d.icone} rotulo={s ? 'Setor escolhido' : p.nivel === 'br' ? 'Maior setor' : 'Setor em destaque'} valor={d.nome} cor={c} apoio={p.nivel === 'br' ? `${pctTxt(d.part * 100)}% dos pequenos negócios` : `${nf1(d.ql)}× a proporção do Brasil`} />
-              <Item icone="agro" rotulo="Cadeia produtiva de referência" info={INFO_CADEIA} valor={p.cadeias[0]?.[0] || '—'} cor={c} apoio={p.extrativas[0] && p.extrativas[0][0] !== p.cadeias[0]?.[0] ? `extrativismo: ${p.extrativas[0][0].toLowerCase()}` : 'IBGE 2024'} />
+              <Item icone="agro" rotulo="Cadeia produtiva de referência" info={infoCadeia(p)} valor={p.cadeias[0]?.[0] || '—'} cor={c} apoio={p.extrativas[0] && p.extrativas[0][0] !== p.cadeias[0]?.[0] ? `extrativismo: ${p.extrativas[0][0].toLowerCase()}` : 'IBGE 2024'} />
               <Item icone="pessoas" rotulo={'Microempreen\u00ADdedores individuais'} valor={`${pctTxt(mei)}%`} cor={c} apoio={`${curto(p.porte.mei)} MEI`} />
               <Item icone="documento" rotulo="Novos pequenos negócios em 2025" valor={p.abertura?.[2025] != null ? curto(p.abertura[2025]) : '—'} cor={c} apoio={v != null ? `${v >= 0 ? '+' : '−'}${pctTxt(Math.abs(v))}% em relação a 2024` : undefined} />
               <Item icone="relogio" rotulo="Tempo médio para abrir uma empresa" valor={horas(p.tempo)} cor={c} apoio="REDESIM 2025" />
