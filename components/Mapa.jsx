@@ -17,6 +17,7 @@ import maplibregl from 'maplibre-gl';
 import { MapboxOverlay } from '@deck.gl/mapbox';
 import { ScatterplotLayer, TextLayer, PathLayer, IconLayer } from '@deck.gl/layers';
 import { ALTURA_SEDE, ALTURA_ESCRITORIO, atlasPinos } from '@/lib/icones/pinosSebrae';
+import { ALTURA_PINO_IG, COR_IP, COR_DO, atlasPinosIG } from '@/lib/icones/pinosIG';
 import { PathStyleExtension } from '@deck.gl/extensions';
 import { BIOMAS } from '@/lib/dados/biomas';
 import { BASE, DIM, PRANCHA, expressaoCor, expressaoHachura, expressaoHachuraSetor, hexParaRgb } from '@/lib/escalas';
@@ -208,7 +209,7 @@ const Mapa = forwardRef(function Mapa(
       map.addLayer({ id: 'mun-sel-amarelo', type: 'line', source: 'mun-uf', layout: { visibility: 'none' }, filter: ['==', ['get', 'cod'], -1], paint: { 'line-color': PRANCHA.amarelo, 'line-width': 2 } });
       map.addLayer({ id: 'uf-sel-amarelo', type: 'line', source: 'ufs', layout: { visibility: 'none' }, filter: ['==', ['get', 'uf'], ''], paint: { 'line-color': PRANCHA.amarelo, 'line-width': 1.8 } });
 
-      const deck = new MapboxOverlay({ interleaved: false, layers: [] });
+      const deck = new MapboxOverlay({ interleaved: false, layers: [], getCursor: ({ isHovering }) => (isHovering ? 'pointer' : '') });
       map.addControl(deck);
       deckRef.current = deck;
 
@@ -242,6 +243,8 @@ const Mapa = forwardRef(function Mapa(
         cb.current.onHover(null);
       });
       map.on('click', (e) => {
+        // o toque num pino de IG é tratado pela camada do deck.gl (abre a IG), não seleciona o município
+        if (deckRef.current?.pickObject?.({ x: e.point.x, y: e.point.y, radius: 2, layerIds: ['igs'] })) return;
         const f = map.queryRenderedFeatures(e.point, { layers: interativas() })[0];
         if (!f) return;
         if (f.source === 'ufs') {
@@ -493,54 +496,23 @@ const Mapa = forwardRef(function Mapa(
     elem.style.pointerEvents = 'none';
   }, [pronto, destaque, centros, uf]);
 
-  /* ------------------------------------------------ todas as IGs: um ponto por IG (IP lima, DO azul); tocar abre a IG */
-  const igsRef = useRef([]);
+  /* ------------------------------------------------ todas as IGs: pino com o selo (IP verde, DO azul); tocar abre a IG */
   const onDestacarRef = useRef(onDestacar);
   onDestacarRef.current = onDestacar;
+  const igs = destaque?.igs?.length ? destaque.igs : null;
+  const [pinosIG, setPinosIG] = useState(null);
   useEffect(() => {
-    if (!pronto) return;
-    const map = mapRef.current;
-    for (const m of igsRef.current) m.remove();
-    igsRef.current = [];
-    const lista = destaque?.igs;
-    if (!lista?.length) return;
-    // as DO por cima das IP; dentro de cada espécie, de norte a sul (o ponto mais ao sul fica na frente)
-    const ordem = [...lista].sort((a, b) => (a.especie === b.especie ? b.pos[1] - a.pos[1] : a.especie === 'DO' ? 1 : -1));
-    for (const ig of ordem) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = `ig-ponto ig-ponto--${ig.especie === 'DO' ? 'do' : 'ip'}`;
-      b.setAttribute('aria-label', `${ig.produto} · ${ig.nome} (${ig.especie === 'DO' ? 'Denominação de Origem' : 'Indicação de Procedência'}). Abrir no mapa`);
-      const rot = document.createElement('span');
-      rot.className = 'ig-ponto__rotulo';
-      rot.textContent = `${ig.produto} · ${ig.nome}`;
-      b.appendChild(rot);
-      b.addEventListener('click', (e) => {
-        e.stopPropagation();
-        onDestacarRef.current?.(ig.id);
-      });
-      // o MapLibre posiciona o elemento externo com transform; o ponto (com a animação) fica no interno
-      const elem = document.createElement('div');
-      elem.className = 'ig-ponto-pos';
-      elem.appendChild(b);
-      // sobre o ponto, a caixa do município (hover do mapa) sai da frente do nome da IG
-      elem.addEventListener('mousemove', (e) => e.stopPropagation());
-      elem.addEventListener('mouseenter', () => cb.current.onHover(null));
-      igsRef.current.push(new maplibregl.Marker({ element: elem, anchor: 'center' }).setLngLat(ig.pos).addTo(map));
-    }
-    return () => {
-      for (const m of igsRef.current) m.remove();
-      igsRef.current = [];
-    };
-  }, [pronto, destaque]);
+    if (igs && !pinosIG) atlasPinosIG().then(setPinosIG).catch(() => setPinosIG(null));
+  }, [igs, pinosIG]);
 
   /* ------------------------------------------------ Deck.gl: Sebrae, siglas e prancha */
   const [pinos, setPinos] = useState(null);
   // pulso dos pinos (halo que cresce e se apaga); parado para quem prefere menos movimento
   const [tempo, setTempo] = useState(0);
   const semMovimento = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const pulsando = camadas.sebrae || !!igs;
   useEffect(() => {
-    if (!camadas.sebrae || semMovimento) return;
+    if (!pulsando || semMovimento) return;
     let id;
     let ultimo = 0;
     const passo = (t) => {
@@ -552,7 +524,7 @@ const Mapa = forwardRef(function Mapa(
     };
     id = requestAnimationFrame(passo);
     return () => cancelAnimationFrame(id);
-  }, [camadas.sebrae, semMovimento]);
+  }, [pulsando, semMovimento]);
   useEffect(() => {
     atlasPinos().then(setPinos).catch(() => setPinos(null));
   }, []);
@@ -595,6 +567,48 @@ const Mapa = forwardRef(function Mapa(
       );
     }
 
+    // indicações geográficas: mesmo pulso dos pontos do Sebrae; DO por cima das IP
+    if (igs && pinosIG) {
+      const CICLO = 2200;
+      const fase = (d) => (semMovimento ? 0.35 : ((tempo + d.fase * CICLO) % CICLO) / CICLO);
+      const rgbIP = hexParaRgb(COR_IP);
+      const rgbDO = hexParaRgb(COR_DO);
+      const dados = igs
+        .map((d, i) => ({ ...d, fase: ((i * 0.618) % 1) }))
+        .sort((a, b) => (a.especie === b.especie ? b.pos[1] - a.pos[1] : a.especie === 'DO' ? 1 : -1));
+      layers.push(
+        new ScatterplotLayer({
+          id: 'igs-pulso',
+          data: dados,
+          getPosition: (d) => d.pos,
+          radiusUnits: 'pixels',
+          getRadius: (d) => 5 + fase(d) * 13,
+          getFillColor: (d) => [...(d.especie === 'DO' ? rgbDO : rgbIP), Math.round(120 * (1 - fase(d)))],
+          stroked: false,
+          pickable: false,
+          updateTriggers: { getRadius: tempo, getFillColor: tempo },
+        }),
+        new IconLayer({
+          id: 'igs',
+          data: dados,
+          getPosition: (d) => d.pos,
+          iconAtlas: pinosIG.atlas,
+          iconMapping: pinosIG.mapping,
+          getIcon: (d) => (d.especie === 'DO' ? 'DO' : 'IP'),
+          getSize: ALTURA_PINO_IG,
+          sizeUnits: 'pixels',
+          pickable: true,
+          onHover: (i) => cb.current.onHover(i.object ? { tipo: 'ig', id: i.object.id, obj: i.object, x: i.x, y: i.y } : null),
+          onClick: (i) => {
+            if (!i.object) return false;
+            cb.current.onHover(null);
+            onDestacarRef.current?.(i.object.id);
+            return true;
+          },
+        }),
+      );
+    }
+
     if (rotulosUF?.length) {
       layers.push(
         new TextLayer({
@@ -618,7 +632,7 @@ const Mapa = forwardRef(function Mapa(
       );
     }
     deckRef.current.setProps({ layers });
-  }, [pronto, camadas.sebrae, sebrae, rotulosUF, prancha, pinos, tempo, semMovimento]);
+  }, [pronto, camadas.sebrae, sebrae, rotulosUF, prancha, pinos, tempo, semMovimento, igs, pinosIG]);
 
   const map = mapRef.current;
   return (

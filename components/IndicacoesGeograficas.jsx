@@ -3,6 +3,7 @@
 // do estado ou do Brasil. Tocar numa IG destaca no mapa os municípios da área delimitada;
 // a camada "Indicações geográficas" (Camadas do mapa) mostra as áreas de todas as IGs do lugar,
 // com um ponto por IG, e as setas passam de uma IG para a outra.
+import { URL_PINO_IP, URL_PINO_DO } from '@/lib/icones/pinosIG';
 import { useEffect, useState } from 'react';
 import Card, { Nota } from './Card';
 import { UF_BY_SIGLA } from '@/lib/dados/ufs';
@@ -117,8 +118,8 @@ export default function IndicacoesGeograficas({ uf, mun, destaque, onDestacar })
               </div>
               {verTodas && (
                 <p className="flex flex-wrap gap-x-3 text-[11.5px] text-tema-suave">
-                  <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full border-2 border-navy-2 bg-lima" aria-hidden />Indicação de Procedência</span>
-                  <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-navy-2" aria-hidden />Denominação de Origem</span>
+                  <span className="inline-flex items-center gap-1"><img src={URL_PINO_IP} alt="" className="h-4 w-auto" />Indicação de Procedência</span>
+                  <span className="inline-flex items-center gap-1"><img src={URL_PINO_DO} alt="" className="h-4 w-auto" />Denominação de Origem</span>
                 </p>
               )}
             </div>

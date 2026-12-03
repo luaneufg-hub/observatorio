@@ -390,49 +390,10 @@ body {
   background: #fff;
   transform: translateX(-50%) rotate(45deg);
 }
-.ig-ponto {
-  position: relative;
-  width: 14px;
-  height: 14px;
-  padding: 0;
-  border: 2px solid #fff;
-  border-radius: 999px;
-  cursor: pointer;
-  box-shadow: 0 2px 6px -1px rgba(7, 5, 104, 0.45);
-  transition: transform 0.15s ease;
-  animation: ig-entra 0.35s ease-out both;
-}
-.ig-ponto-pos { line-height: 0; }
-.ig-ponto-pos:hover,
-.ig-ponto-pos:focus-within { z-index: 5; }
-.ig-ponto--ip { background: #C9DF60; border-color: #0A2474; }
-.ig-ponto--do { background: #0A2474; }
-.ig-ponto:hover,
-.ig-ponto:focus-visible { transform: scale(1.35); outline: none; }
-.ig-ponto:focus-visible { box-shadow: 0 0 0 3px #FFD400; }
-.ig-ponto__rotulo {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 6px);
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: #fff;
-  color: #070568;
-  font: 600 11.5px/1.2 aktiv-grotesk, 'Aktiv Grotesk', Inter, system-ui, sans-serif;
-  white-space: nowrap;
-  transform: translateX(-50%) scale(0.74);
-  transform-origin: bottom center;
-  box-shadow: 0 4px 12px -4px rgba(7, 5, 104, 0.35);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.12s ease;
-}
-.ig-ponto:hover .ig-ponto__rotulo,
-.ig-ponto:focus-visible .ig-ponto__rotulo { opacity: 1; }
 @keyframes ig-entra {
   from { opacity: 0; transform: translateY(8px) scale(0.6); }
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ig-marcador, .ig-ponto { animation: none; }
+  .ig-marcador { animation: none; }
 }

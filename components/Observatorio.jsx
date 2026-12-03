@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import Card, { InfoTip, LinhaBarra, Nota, Selo, Valor } from './Card';
 import CaixaUF, { Bandeira, BandeiraQuadrada } from './CaixaUF';
 import Icon, { KitSvg, ILUSTRACAO_SETOR } from './Icon';
+import { URL_PINO_IP, URL_PINO_DO } from '@/lib/icones/pinosIG';
 import { Busca, Camadas, DropdownIndicadores, DropdownUF } from './Controles';
 import { construirPrancha } from './Prancha';
 import TiposPontos from './TiposPontos';
@@ -342,7 +343,7 @@ export default function Observatorio() {
   /* ---------------------------------------------------- hover */
   const hoverInfo = useMemo(() => {
     if (!hover) return null;
-    if (hover.tipo === 'sebrae') return { tipo: 'sebrae', ...hover };
+    if (hover.tipo === 'sebrae' || hover.tipo === 'ig') return { ...hover };
     if (hover.tipo === 'uf') {
       const v = valoresUF.get(hover.id);
       return { uf: hover.id, nome: UF_BY_SIGLA[hover.id].nome, sub: REGIOES[UF_BY_SIGLA[hover.id].regiao], v, pos: v == null ? null : posUF[hover.id], n: nUFcomValor, x: hover.x, y: hover.y, destaque: emDestaques ? DESTAQUES_UF.get(hover.id) : null };
@@ -641,8 +642,8 @@ export default function Observatorio() {
               </span>
               {destaqueMapa.igs && (
                 <span className="hidden flex-none items-center gap-2.5 border-l border-black/10 pl-2.5 text-[11.5px] text-[#55555c] sm:inline-flex">
-                  <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full border-2 border-navy-2 bg-lima" aria-hidden />IP</span>
-                  <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-navy-2" aria-hidden />DO</span>
+                  <span className="inline-flex items-center gap-1"><img src={URL_PINO_IP} alt="" className="h-4 w-auto" />IP</span>
+                  <span className="inline-flex items-center gap-1"><img src={URL_PINO_DO} alt="" className="h-4 w-auto" />DO</span>
                 </span>
               )}
               {!destaqueMapa.real && <span className="rounded-full bg-[#fdf0f4] px-1.5 text-[10px] font-bold uppercase text-[#8c1240]">fictício</span>}
@@ -730,9 +731,25 @@ export default function Observatorio() {
 
 function CaixaHover({ info, ind, valorTexto, area }) {
   const w = area.current?.clientWidth || 1000;
-  const W = info.tipo === 'sebrae' ? 240 : 290;
+  const W = info.tipo === 'sebrae' || info.tipo === 'ig' ? 250 : 290;
   const left = Math.min(Math.max(info.x, W / 2 + 10), w - W / 2 - 10);
   const seta = info.x - left;
+  if (info.tipo === 'ig') {
+    const o = info.obj;
+    const ehDO = o.especie === 'DO';
+    return (
+      <div className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-[calc(100%+30px)] rounded-2xl bg-white px-4 py-3 shadow-flutuante" style={{ left, top: info.y, width: W }}>
+        <div className={`flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.1em] ${ehDO ? 'text-navy-2' : 'text-[#2F7A35]'}`}>
+          <Icon name="selo" size={15} /> {ehDO ? 'Denominação de Origem' : 'Indicação de Procedência'}
+        </div>
+        <div className="mt-1 font-display text-[17px] font-bold leading-tight text-navy">{o.produto}</div>
+        <div className="mt-0.5 text-[12.5px] text-cinza">
+          {o.nome} · {o.ufs.join(', ')}
+        </div>
+        <div className="mt-1 text-[11px] italic text-cinza">toque para ver a área</div>
+      </div>
+    );
+  }
   if (info.tipo === 'sebrae') {
     const o = info.obj;
     return (
